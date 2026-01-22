@@ -1,0 +1,37 @@
+/* Navbar - Estilos profesionales con la paleta BioPrimer */
+.navbar-nav .nav-link {
+  transition: all 200ms ease-in-out;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  color: var(--light-cyan);
+  font-weight: 500;
+  position: relative;
+}
+
+.navbar-nav .nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background-color: var(--light-cyan);
+  transition: width 200ms ease-in-out;
+}
+
+.navbar-nav .nav-link:hover {
+  background-color: rgba(157, 180, 192, 0.2);
+  color: var(--light-cyan) !important;
+}
+
+.navbar-nav .nav-link:hover::after {
+  width: 80%;
+}
+
+.navbar-nav .nav-link:focus,
+.navbar-nav .nav-link:active {
+  background-color: rgba(157, 180, 192, 0.3);
+  color: var(--light-cyan) !important;
+  outline: none;
+}

@@ -14,7 +14,6 @@ export default function Home() {
           />
         </a>
       </p>
-      {/* La sección de Time ha sido eliminada */}
     </div>
   )
 }

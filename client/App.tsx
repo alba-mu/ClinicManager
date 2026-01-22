@@ -5,13 +5,16 @@ import Login from "./pages/Login";
 import UserInfo from "./pages/protected/UserInfo";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Menu from "./components/Menu";
+import Footer from "./layout/Footer";
+import Header from "./layout/Header";
 
 export default function App() {
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <>
+      <Header />
       <Menu />
 
-      <main className="flex-grow-1">
+      <main className="container d-flex flex-column flex-grow-1">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -23,9 +26,7 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="bg-dark text-white text-center py-3 mt-auto">
-        <p>XTEC.DEV || CC-BY-SA 4.0</p>
-      </footer>
-    </div>
+      <Footer />
+    </>
   );
 }

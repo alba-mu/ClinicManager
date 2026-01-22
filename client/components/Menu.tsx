@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Navbar, Nav, Container } from "react-bootstrap";
 import { getToken, removeToken } from "../utils/auth";
 
 export default function Menu() {
@@ -21,22 +20,62 @@ export default function Menu() {
   };
 
   return (
-    <Navbar bg="primary" data-bs-theme="dark" expand="lg">
-      <Container>
-        <Navbar.Brand as={Link} to="/">Clinic Manager</Navbar.Brand>
-        <Navbar.Toggle aria-controls="responsive-navbar-nav" />
-        <Navbar.Collapse id="responsive-navbar-nav">
-          <Nav className="me-auto">
-            <Nav.Link as={Link} to="/">Home</Nav.Link>
-            <Nav.Link as={Link} to="/about">About Us</Nav.Link>
-            {loggedIn && <Nav.Link as={Link} to="/user">My Info</Nav.Link>}
-          </Nav>
-          <Nav>
-            {!loggedIn && <Nav.Link as={Link} to="/login">Login</Nav.Link>}
-            {loggedIn && <Nav.Link onClick={handleLogout}>Logout</Nav.Link>}
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+    <nav className="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style={{ backgroundColor: "var(--jet-black)" }}>
+      <div className="container">
+        {/* Navbar Brand */}
+        <Link className="navbar-brand" to="/">
+          Clinic Manager
+        </Link>
+
+        {/* Botó per a mòbils (Toggle) */}
+        <button
+          className="navbar-toggler border-0"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
+
+        {/* Contingut col·lapsable */}
+        <div className="collapse navbar-collapse" id="navbarNav">
+          <ul className="navbar-nav me-auto">
+            <li className="nav-item">
+              <Link className="nav-link px-3" to="/">Home</Link>
+            </li>
+            <li className="nav-item">
+              <Link className="nav-link px-3" to="/about">About Us</Link>
+            </li>
+            {loggedIn && (
+              <li className="nav-item">
+                <Link className="nav-link px-3" to="/user">My Info</Link>
+              </li>
+            )}
+          </ul>
+
+          <ul className="navbar-nav ms-auto">
+            {!loggedIn && (
+              <li className="nav-item">
+                <Link className="nav-link px-3" to="/login">Login</Link>
+              </li>
+            )}
+            {loggedIn && (
+              <li className="nav-item">
+                <button
+                  className="nav-link px-3 btn btn-link"
+                  onClick={handleLogout}
+                  style={{ verticalAlign: 'middle' }}
+                >
+                  Logout
+                </button>
+              </li>
+            )}
+          </ul>
+        </div>
+      </div>
+    </nav>
   );
 }
