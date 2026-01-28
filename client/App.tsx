@@ -4,14 +4,12 @@ import AboutUs from "./pages/AboutUs";
 import Login from "./pages/Login";
 import UserInfo from "./pages/protected/UserInfo";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Menu from "./components/Menu";
+import Menu from "./layout/Menu";
 import Footer from "./layout/Footer";
-import Header from "./layout/Header";
 
 export default function App() {
   return (
-    <>
-      <Header />
+    <div className="d-flex flex-column min-vh-100">
       <Menu />
 
       <main className="container d-flex flex-column flex-grow-1">
@@ -27,6 +25,6 @@ export default function App() {
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

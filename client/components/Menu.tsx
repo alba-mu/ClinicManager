@@ -20,7 +20,7 @@ export default function Menu() {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style={{ backgroundColor: "var(--jet-black)" }}>
+    <nav className="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style={{ backgroundColor: "var(--nav-bg)" }}>
       <div className="container">
         {/* Navbar Brand */}
         <Link className="navbar-brand" to="/">
