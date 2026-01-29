@@ -1,3 +1,7 @@
+/**
+ * File: AboutUs.tsx
+ * Description: About page describing the project, mission and technology stack.
+ */
 export default function AboutUs() {
   const values = [
     { title: "Innovació", desc: "Fem servir tecnologies com FastAPI i React per oferir rapidesa.", icon: "bi-cpu" },
@@ -7,7 +11,7 @@ export default function AboutUs() {
 
   return (
     <div className="about-container pb-5">
-      {/* Encabezado Principal */}
+      {/* Main header */}
       <section className="about-header py-5 mb-5 rounded m-3" style={{ backgroundColor: 'var(--accent)', color: 'white' }}>
         <div className="container text-center">
           <h1 className="display-4 fw-bold">Sobre Clinic Manager</h1>
@@ -16,7 +20,7 @@ export default function AboutUs() {
       </section>
 
       <div className="container">
-        {/* Sección Misión */}
+        {/* Mission section */}
         <div className="row align-items-center mb-5">
           <div className="col-lg-6">
             <h2 className="fw-bold mb-4" style={{ color: 'var(--primary)' }}>La nostra missió</h2>
@@ -31,17 +35,17 @@ export default function AboutUs() {
             </p>
           </div>
           <div className="col-lg-6">
-             <div className="p-4 rounded-4 shadow-sm bg-white border">
-                <h4 className="fw-bold mb-3">Stack tecnològic</h4>
-                <code className="d-block mb-2 text-dark">Backend: FastAPI (Python)</code>
-                <code className="d-block mb-2 text-dark">Frontend: React + TypeScript</code>
-                <code className="d-block mb-2 text-dark">Estils: Bootstrap + CSS personalitzat</code>
-                <code className="d-block text-dark">Base de dades: PostgreSQL</code>
-             </div>
+            <div className="p-4 rounded-4 shadow-sm bg-white border">
+              <h4 className="fw-bold mb-3">Stack tecnològic</h4>
+              <code className="d-block mb-2 text-dark">Backend: FastAPI (Python)</code>
+              <code className="d-block mb-2 text-dark">Frontend: React + TypeScript</code>
+              <code className="d-block mb-2 text-dark">Estils: Bootstrap + CSS personalitzat</code>
+              <code className="d-block text-dark">Base de dades: PostgreSQL</code>
+            </div>
           </div>
         </div>
 
-        {/* Sección Valores (Cards) */}
+        {/* Values section (cards) */}
         <div className="row g-4 mb-5">
           {values.map((v, i) => (
             <div className="col-md-4" key={i}>
@@ -56,10 +60,10 @@ export default function AboutUs() {
           ))}
         </div>
 
-        {/* Footer de la página About */}
+        {/* About page footer */}
         <div className="text-center py-4 rounded-4" style={{ backgroundColor: 'var(--mint-cream)' }}>
-           <h3 className="fw-bold mb-2">Vols saber-ne més?</h3>
-           <p className="text-secondary">Desenvolupat per Alba Muñoz com a part de l'assignatura Desenvolupament d'Aplicacions Web en entorn Client</p>
+          <h3 className="fw-bold mb-2">Vols saber-ne més?</h3>
+          <p className="text-secondary">Desenvolupat per Alba Muñoz com a part de l'assignatura Desenvolupament d'Aplicacions Web en entorn Client</p>
         </div>
       </div>
     </div>

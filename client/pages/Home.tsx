@@ -1,8 +1,13 @@
+/**
+ * File: Home.tsx
+ * Description: Public home page with hero, feature cards and a map of clinics.
+ */
+
 import { Map, Marker } from 'pigeon-maps';
 import { Link } from 'react-router-dom';
 
 export default function HomePage() {
-  // Coordenadas de ejemplo para los marcadores
+  // Example coordinates for map markers
   const locations = [
     { id: 1, name: "Clínica Central Barcelona", lat: 41.3851, lng: 2.1734 },
     { id: 2, name: "Clínica Sede Madrid", lat: 40.4168, lng: -3.7038 },
@@ -12,7 +17,7 @@ export default function HomePage() {
 
   return (
     <div className="homepage-container">
-      {/* Sección Hero */}
+      {/* Hero section */}
       <section className="hero-section text-center text-white d-flex align-items-center justify-content-center">
         <div className="container">
           <h1 className="display-4 fw-bold mb-3">
@@ -30,7 +35,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Sección de Características/Funcionalidades */}
+      {/* Features section */}
       <section className="features-section py-5">
         <div className="container">
           <h2 className="text-center mb-5 fw-bold text-main">Què pots fer amb Clinic Manager?</h2>
@@ -66,7 +71,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Sección del Mapa */}
+      {/* Map section */}
       <section className="map-section py-5 bg-light">
         <div className="container">
           <h2 className="text-center mb-5 fw-bold text-main">Les nostres clíniques</h2>

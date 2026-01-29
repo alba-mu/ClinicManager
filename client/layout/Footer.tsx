@@ -1,15 +1,8 @@
 /**
- * ------------------------------------------------------------
- * Fitxer: Footer.tsx
- * ------------------------------------------------------------
- * Descripció:
- * Component React que representa el peu de pàgina de l'aplicació.
- * Es mostra de manera fixa al final de cada pàgina i inclou
- * informació bàsica del projecte i de l'autoria.
- *
- * Autor/a: Alba Muñoz
- * Data: 13/01/2026
- * ------------------------------------------------------------
+ * File: Footer.tsx
+ * Description: React component that renders the application footer.
+ * It appears at the bottom of pages and contains project information
+ * and author credits.
  */
 import { Link } from "react-router-dom";
 import clinicLogo from "../assets/clinic-logo.svg";
@@ -19,7 +12,7 @@ export default function Footer() {
     <footer className="footer-main pt-5 pb-3 mt-auto border-top">
       <div className="container">
         <div className="row gy-4">
-          {/* Columna 1: Branding y Descripción */}
+          {/* Column 1: Branding and description */}
           <div className="col-lg-4 col-md-6">
             <div className="d-flex align-items-center gap-2 mb-3">
               <img src={clinicLogo} alt="Clinic Logo" height="30" style={{ filter: 'brightness(0) invert(1)' }} />
@@ -30,7 +23,7 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Columna 2: Enlaces Rápidos */}
+          {/* Column 2: Quick links */}
           <div className="col-lg-2 col-md-6">
             <h6 className="text-white fw-bold mb-3">Navegació</h6>
             <ul className="list-unstyled footer-links">
@@ -39,7 +32,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Columna 3: Información de Contacto (Simulada) */}
+          {/* Column 3: Contact information (example) */}
           <div className="col-lg-3 col-md-6">
             <h6 className="text-white fw-bold mb-3">Contacte</h6>
             <ul className="list-unstyled text-white-50 small">
@@ -52,7 +45,7 @@ export default function Footer() {
 
         <hr className="my-4 border-secondary opacity-25" />
 
-        {/* Créditos Finales */}
+        {/* Final credits */}
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
           <p className="mb-0 small text-white-50">
             © 2026 <strong>Clinic Manager</strong>. Tots els drets reservats.

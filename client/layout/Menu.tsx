@@ -1,34 +1,40 @@
+/**
+ * File: layout/Menu.tsx
+ * Description: Top navigation bar that shows brand, navigation links and
+ * authentication actions (login/logout). Uses token presence to toggle
+ * authenticated UI.
+ */
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import clinicLogo from "../assets/clinic-logo.svg";
 import { getToken, removeToken } from "../utils/auth";
 
 export default function Menu() {
-  const [loggedIn, setLoggedIn] = useState(!!getToken()); // inicialitza amb el token existent
+  const [loggedIn, setLoggedIn] = useState(!!getToken()); // initialize from existing token
   const navigate = useNavigate();
 
-  // Comprova cada vegada que el token canvia
+  // Listen to storage events to detect token changes from other tabs
   useEffect(() => {
     const handleStorageChange = () => setLoggedIn(!!getToken());
-    window.addEventListener("storage", handleStorageChange); // permet detectar canvis globals
+    window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
   const handleLogout = () => {
     removeToken();
     setLoggedIn(false);
-    navigate("/login"); // redirigeix al login
+    navigate("/login"); // redirect to login
   };
 
-return (
+  return (
     <nav className="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" role="navigation">
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center gap-3" to="/">
-          <img src={clinicLogo} alt="Logo" height="38" className="d-inline-block align-top" />
+          <img src={clinicLogo} alt="Clinic logo" height="38" className="d-inline-block align-top" />
           <span className="fw-bold tracking-tight">CLINIC<span className="fw-light">MANAGER</span></span>
         </Link>
 
-        <button className="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <button className="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
           <span className="navbar-toggler-icon"></span>
         </button>
 

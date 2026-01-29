@@ -1,3 +1,9 @@
+/**
+ * File: App.tsx
+ * Description: Application root component. Sets up routing and renders
+ * the global layout (Menu and Footer) and the main content area.
+ */
+
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";

@@ -1,3 +1,7 @@
+/**
+ * File: Login.tsx
+ * Description: Login page that submits credentials to obtain an access token.
+ */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { setToken } from "../utils/auth";
@@ -25,14 +29,14 @@ export default function Login() {
         body: formData,
       });
 
-  if (!res.ok) throw new Error("Usuari o contrasenya incorrectes");
-      
+      if (!res.ok) throw new Error("Usuari o contrasenya incorrectes");
+
       const data = await res.json();
       setToken(data.access_token);
-      window.dispatchEvent(new Event("storage")); 
-      navigate("/user"); 
+      window.dispatchEvent(new Event("storage"));
+      navigate("/user");
     } catch (err) {
-  setError(err instanceof Error ? err.message : 'Error en connectar amb el servidor');
+      setError(err instanceof Error ? err.message : 'Error en connectar amb el servidor');
     } finally {
       setLoading(false);
     }
