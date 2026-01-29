@@ -9,7 +9,7 @@ These models define both database representations and request/response
 schemas for FastAPI endpoints.
 """
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import Optional
 from datetime import date, datetime
 
@@ -32,6 +32,8 @@ class Patient(BaseModel):
     username: str
     name: str
     birthDate: date = Field(alias="birthdate")
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
 
 
 class PatientCreate(BaseModel):
@@ -46,6 +48,8 @@ class PatientCreate(BaseModel):
     username: str = Field(..., max_length=50)
     name: str = Field(..., max_length=100)
     birthDate: date
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
 
 
 class PatientUpdate(BaseModel):
@@ -58,6 +62,8 @@ class PatientUpdate(BaseModel):
     """
     name: Optional[str] = Field(None, max_length=100)
     birthDate: Optional[date] = None
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
 
 
 # ===================================================================
@@ -186,8 +192,8 @@ class Appointment(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id_appointment: int
-    appointment_date: date
-    reason: str
+    appointment_date: datetime
+    reason: Optional[str] = None
     patient_id: str
     doctor_id: str
 
@@ -202,8 +208,8 @@ class AppointmentCreate(BaseModel):
         patient_id (str): ID of the patient.
         doctor_id (str): ID of the doctor.
     """
-    appointment_date: date
-    reason: str
+    appointment_date: datetime
+    reason: Optional[str] = None
     patient_id: str
     doctor_id: str
 
@@ -218,7 +224,7 @@ class AppointmentUpdate(BaseModel):
         patient_id (Optional[str]): ID of the patient.
         doctor_id (Optional[str]): ID of the doctor.
     """
-    appointment_date: Optional[date] = None
+    appointment_date: Optional[datetime] = None
     reason: Optional[str] = None
     patient_id: Optional[str] = None
     doctor_id: Optional[str] = None
