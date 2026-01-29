@@ -44,14 +44,14 @@ export default function Menu() {
         <div className="collapse navbar-collapse" id="navbarNav">
           <ul className="navbar-nav me-auto">
             <li className="nav-item">
-              <Link className="nav-link px-3" to="/">Home</Link>
+              <Link className="nav-link px-3" to="/">Inici</Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link px-3" to="/about">About Us</Link>
+              <Link className="nav-link px-3" to="/about">Sobre nosaltres</Link>
             </li>
             {loggedIn && (
               <li className="nav-item">
-                <Link className="nav-link px-3" to="/user">My Info</Link>
+                <Link className="nav-link px-3" to="/user">El meu perfil</Link>
               </li>
             )}
           </ul>
@@ -59,7 +59,7 @@ export default function Menu() {
           <ul className="navbar-nav ms-auto">
             {!loggedIn && (
               <li className="nav-item">
-                <Link className="nav-link px-3" to="/login">Login</Link>
+                <Link className="nav-link px-3" to="/login">Iniciar sessió</Link>
               </li>
             )}
             {loggedIn && (
@@ -69,7 +69,7 @@ export default function Menu() {
                   onClick={handleLogout}
                   style={{ verticalAlign: 'middle' }}
                 >
-                  Logout
+                  Tancar sessió
                 </button>
               </li>
             )}

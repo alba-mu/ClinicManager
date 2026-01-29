@@ -35,27 +35,27 @@ return (
         <div className="collapse navbar-collapse" id="navbarNav">
           <ul className="navbar-nav ms-auto align-items-center">
             <li className="nav-item">
-              <NavLink end to="/" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Home</NavLink>
+              <NavLink end to="/" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Inici</NavLink>
             </li>
             <li className="nav-item">
-              <NavLink to="/about" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Sobre Nosotros</NavLink>
+              <NavLink to="/about" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Sobre nosaltres</NavLink>
             </li>
 
             {loggedIn ? (
               <>
                 <li className="nav-item">
-                  <NavLink to="/user" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Mi Panel</NavLink>
+                  <NavLink to="/user" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>El meu perfil</NavLink>
                 </li>
                 <li className="nav-item ms-lg-3">
-                  <button className="btn btn-palette-accent btn-sm shadow-sm" onClick={handleLogout}>
-                    Cerrar Sesión
+                  <button className="btn btn-palette-accent btn-sm shadow-sm" onClick={handleLogout} aria-label="Tancar sessió">
+                    Tancar sessió
                   </button>
                 </li>
               </>
             ) : (
               <li className="nav-item ms-lg-3">
                 <NavLink to="/login" className="btn btn-palette-primary btn-sm shadow-sm">
-                  Iniciar Sesión
+                  Iniciar sessió
                 </NavLink>
               </li>
             )}

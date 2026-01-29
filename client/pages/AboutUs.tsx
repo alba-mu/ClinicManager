@@ -1,8 +1,8 @@
 export default function AboutUs() {
   const values = [
-    { title: "Innovación", desc: "Usamos tecnologías como FastAPI y React para ofrecer rapidez.", icon: "bi-cpu" },
-    { title: "Cuidado", desc: "El bienestar del paciente es el centro de nuestro desarrollo.", icon: "bi-heart-pulse" },
-    { title: "Seguridad", desc: "Protección de datos clínicos con los más altos estándares.", icon: "bi-shield-lock" }
+    { title: "Innovació", desc: "Fem servir tecnologies com FastAPI i React per oferir rapidesa.", icon: "bi-cpu" },
+    { title: "Cura", desc: "El benestar del pacient és el centre del nostre desenvolupament.", icon: "bi-heart-pulse" },
+    { title: "Seguretat", desc: "Protecció de dades clíniques amb els més alts estàndards.", icon: "bi-shield-lock" }
   ];
 
   return (
@@ -11,7 +11,7 @@ export default function AboutUs() {
       <section className="about-header py-5 mb-5 rounded m-3" style={{ backgroundColor: 'var(--accent)', color: 'white' }}>
         <div className="container text-center">
           <h1 className="display-4 fw-bold">Sobre Clinic Manager</h1>
-          <p className="lead opacity-75">La convergencia entre tecnología moderna y cuidado médico.</p>
+          <p className="lead opacity-75">La convergència entre tecnologia moderna i cura mèdica.</p>
         </div>
       </section>
 
@@ -19,24 +19,24 @@ export default function AboutUs() {
         {/* Sección Misión */}
         <div className="row align-items-center mb-5">
           <div className="col-lg-6">
-            <h2 className="fw-bold mb-4" style={{ color: 'var(--primary)' }}>Nuestra Misión</h2>
+            <h2 className="fw-bold mb-4" style={{ color: 'var(--primary)' }}>La nostra missió</h2>
             <p className="text-secondary fs-5">
-              Clinic Manager nació como un proyecto académico diseñado para simplificar la gestión 
-              de centros médicos. Nuestra plataforma permite a los profesionales centrarse en lo 
-              que realmente importa: <strong>la salud de sus pacientes</strong>.
+              Clinic Manager va néixer com un projecte acadèmic dissenyat per simplificar la gestió
+              de centres mèdics. La nostra plataforma permet als professionals centrar-se en allò
+              que realment importa: <strong>la salut dels seus pacients</strong>.
             </p>
             <p className="text-secondary">
-              Desarrollado con una arquitectura robusta de <strong>FastAPI</strong> en el backend 
-              y la agilidad de <strong>React + Vite</strong> en el frontend.
+              Desenvolupat amb una arquitectura robusta de <strong>FastAPI</strong> al backend
+              i l'agilitat de <strong>React + Vite</strong> al frontend.
             </p>
           </div>
           <div className="col-lg-6">
              <div className="p-4 rounded-4 shadow-sm bg-white border">
-                <h4 className="fw-bold mb-3">Stack Tecnológico</h4>
+                <h4 className="fw-bold mb-3">Stack tecnològic</h4>
                 <code className="d-block mb-2 text-dark">Backend: FastAPI (Python)</code>
                 <code className="d-block mb-2 text-dark">Frontend: React + TypeScript</code>
-                <code className="d-block mb-2 text-dark">Estilos: Bootstrap + Custom CSS</code>
-                <code className="d-block text-dark">Database: PostgreSQL</code>
+                <code className="d-block mb-2 text-dark">Estils: Bootstrap + CSS personalitzat</code>
+                <code className="d-block text-dark">Base de dades: PostgreSQL</code>
              </div>
           </div>
         </div>
@@ -58,8 +58,8 @@ export default function AboutUs() {
 
         {/* Footer de la página About */}
         <div className="text-center py-4 rounded-4" style={{ backgroundColor: 'var(--mint-cream)' }}>
-           <h3 className="fw-bold mb-2">¿Quieres saber más?</h3>
-           <p className="text-secondary">Desarrollado por Alba Muñoz como parte de la asignatura Desarrollo de Aplicaciones Web en entorno Cliente</p>
+           <h3 className="fw-bold mb-2">Vols saber-ne més?</h3>
+           <p className="text-secondary">Desenvolupat per Alba Muñoz com a part de l'assignatura Desenvolupament d'Aplicacions Web en entorn Client</p>
         </div>
       </div>
     </div>

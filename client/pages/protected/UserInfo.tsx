@@ -59,7 +59,7 @@ export default function UserInfo() {
     <div className="container mt-5">
       <div className="row justify-content-center">
         <div className="col-md-8 col-lg-6">
-          <div className="card shadow-md border-0 overflow-hidden" style={{ borderRadius: '15px' }}>
+          <div className="card shadow-md border-0 overflow-hidden mb-5" style={{ borderRadius: '15px' }}>
             
             {/* Cabecera con tu gradiente oficial */}
             <div className="card-header border-0 py-5 text-center" 
@@ -122,7 +122,7 @@ export default function UserInfo() {
                <button 
                  className="btn w-100 py-2 fw-bold" 
                  onClick={handleLogout}
-                 style={{ backgroundColor: 'var(--warning)', color: 'var(--text-main)', border: 'none' }}
+                 style={{ backgroundColor: 'var(--accent)', color: 'var(--text-main)', border: 'none' }}
                >
                  <i className="bi bi-box-arrow-right me-2"></i>
                  Tancar sessió

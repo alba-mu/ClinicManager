@@ -25,14 +25,14 @@ export default function Login() {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Usuario o contraseña incorrectos");
+  if (!res.ok) throw new Error("Usuari o contrasenya incorrectes");
       
       const data = await res.json();
       setToken(data.access_token);
       window.dispatchEvent(new Event("storage")); 
       navigate("/user"); 
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al conectar con el servidor');
+  setError(err instanceof Error ? err.message : 'Error en connectar amb el servidor');
     } finally {
       setLoading(false);
     }
@@ -42,17 +42,17 @@ export default function Login() {
     <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: '70vh' }}>
       <div className="card shadow-sm border-0 p-4" style={{ maxWidth: '400px', width: '100%', borderRadius: '12px' }}>
         <div className="text-center mb-4">
-          <h2 className="fw-bold" style={{ color: 'var(--blue-slate)' }}>Bienvenido</h2>
-          <p className="text-muted small">Accede al panel de Clinic Manager</p>
+          <h2 className="fw-bold" style={{ color: 'var(--blue-slate)' }}>Benvingut</h2>
+          <p className="text-muted small">Accedeix al panell de Clinic Manager</p>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label className="form-label small fw-bold">Usuario</label>
+            <label className="form-label small fw-bold">Usuari</label>
             <input
               type="text"
               className="form-control"
-              placeholder="Ej: alba_admin"
+              placeholder="Ex.: alba_admin"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -60,7 +60,7 @@ export default function Login() {
           </div>
 
           <div className="mb-3">
-            <label className="form-label small fw-bold">Contraseña</label>
+            <label className="form-label small fw-bold">Contrasenya</label>
             <input
               type="password"
               className="form-control"
@@ -87,7 +87,7 @@ export default function Login() {
                 <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                 Iniciando...
               </>
-            ) : "Entrar"}
+            ) : "Accedir"}
           </button>
         </form>
       </div>
