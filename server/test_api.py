@@ -23,7 +23,7 @@ def client():
         yield c
 
 
-def ensure_patient_exists(client, username: str, name: str, birth_date: str):
+def ensure_patient_exists(client, username: str, name: str, birth_date: str, email: str, phone: str):
     """
     Ensure that a patient exists in the system. Creates it if missing.
     """
@@ -32,7 +32,9 @@ def ensure_patient_exists(client, username: str, name: str, birth_date: str):
         response = client.post("/patients/", json={
             "username": username,
             "name": name,
-            "birthDate": birth_date
+            "birthDate": birth_date,
+            "email": email,
+            "phone": phone,
         }, headers=headers)
 
         # Accept 200, 201 or 400/409 if username already exists
@@ -104,7 +106,13 @@ def setup_tokens(client):
 @pytest.fixture
 def patient_data():
     """Provide test patient data."""
-    return {"username": "patient_testuser", "name": "Test User", "birthDate": "1990-01-01"}
+    return {
+        "username": "patient_testuser",
+        "name": "Test User",
+        "birthDate": "1990-01-01",
+        "email": "patient_testuser@example.com",
+        "phone": "+34 600 000 010",
+    }
 
 
 @pytest.fixture
@@ -122,10 +130,10 @@ def setup_patients(client, setup_tokens):
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
 
     patients = [
-        {"username": "diagpatient", "name": "Diag Patient", "birthDate": "1990-01-01"},
-        {"username": "apptpatient", "name": "Appt Patient", "birthDate": "1990-01-01"},
-        {"username": "filepatient", "name": "File Patient", "birthDate": "1990-01-01"},
-        {"username": "filepatient2", "name": "File Patient 2", "birthDate": "1990-01-01"}
+        {"username": "diagpatient", "name": "Diag Patient", "birthDate": "1990-01-01", "email": "diagpatient@example.com", "phone": "+34 600 000 011"},
+        {"username": "apptpatient", "name": "Appt Patient", "birthDate": "1990-01-01", "email": "apptpatient@example.com", "phone": "+34 600 000 012"},
+        {"username": "filepatient", "name": "File Patient", "birthDate": "1990-01-01", "email": "filepatient@example.com", "phone": "+34 600 000 013"},
+        {"username": "filepatient2", "name": "File Patient 2", "birthDate": "1990-01-01", "email": "filepatient2@example.com", "phone": "+34 600 000 014"}
     ]
 
     for p in patients:
