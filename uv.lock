@@ -200,6 +200,7 @@ name = "ecb-2512"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "anyio" },
     { name = "asyncpg" },
     { name = "fastapi", extra = ["standard"] },
     { name = "loguru" },
@@ -219,6 +220,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "anyio", specifier = ">=4.12.1" },
     { name = "asyncpg", specifier = ">=0.31.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.123.0" },
     { name = "loguru", specifier = ">=0.7.3" },

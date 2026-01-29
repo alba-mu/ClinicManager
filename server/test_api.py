@@ -11,6 +11,9 @@ from fastapi.testclient import TestClient
 from main import app
 import io
 
+# Base prefix for API endpoints (router is mounted at /api)
+API_PREFIX = "/api"
+
 # -------------------------------------------------------------------
 # AUXILIARY FUNCTIONS
 # -------------------------------------------------------------------
@@ -29,7 +32,7 @@ def ensure_patient_exists(client, username: str, name: str, birth_date: str, ema
     """
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
     try:
-        response = client.post("/patients/", json={
+        response = client.post(f"{API_PREFIX}/patients", json={
             "username": username,
             "name": name,
             "birthDate": birth_date,
@@ -41,7 +44,7 @@ def ensure_patient_exists(client, username: str, name: str, birth_date: str, ema
         if response.status_code in (200, 201):
             return
         if response.status_code in (400, 409) and "username" in response.text.lower():
-            get_resp = client.get(f"/patients/{username}", headers=headers)
+            get_resp = client.get(f"{API_PREFIX}/patients/{username}", headers=headers)
             if get_resp.status_code == 200:
                 return
             else:
@@ -56,7 +59,7 @@ def ensure_doctor_exists(client, username: str, name: str, specialty: str):
     """
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
     try:
-        response = client.post("/doctors/", json={
+        response = client.post(f"{API_PREFIX}/doctors", json={
             "username": username,
             "name": name,
             "specialty": specialty
@@ -65,7 +68,7 @@ def ensure_doctor_exists(client, username: str, name: str, specialty: str):
         if response.status_code in (200, 201):
             return
         if response.status_code in (400, 409) and "username" in response.text.lower():
-            get_resp = client.get(f"/doctors/{username}", headers=headers)
+            get_resp = client.get(f"{API_PREFIX}/doctors/{username}", headers=headers)
             if get_resp.status_code == 200:
                 return
             else:
@@ -78,9 +81,9 @@ def ensure_doctor_exists(client, username: str, name: str, specialty: str):
 # CREATION OF USERS FOR TESTING
 # -------------------------------------------------------------------
 USERS = [
-    {"username": "test_patient", "password": "pass123", "role": "patient"},
-    {"username": "test_doctor", "password": "pass123", "role": "doctor"},
-    {"username": "test_admin", "password": "pass123", "role": "admin"},
+    {"username": "pat1", "password": "pass123", "role": "patient"},
+    {"username": "doc1", "password": "pass123", "role": "doctor"},
+    {"username": "admin", "password": "admin", "role": "admin"},
 ]
 
 tokens = {}
@@ -92,7 +95,7 @@ def setup_tokens(client):
     Log in with all three roles and store their JWT tokens.
     """
     for user in USERS:
-        response = client.post("/token", data={
+        response = client.post(f"{API_PREFIX}/token", data={
             "username": user["username"],
             "password": user["password"]
         })
@@ -137,8 +140,8 @@ def setup_patients(client, setup_tokens):
     ]
 
     for p in patients:
-        client.delete(f"/patients/{p['username']}", headers=headers)
-        response = client.post("/patients/", json=p, headers=headers)
+        client.delete(f"{API_PREFIX}/patients/{p['username']}", headers=headers)
+        response = client.post(f"{API_PREFIX}/patients", json=p, headers=headers)
 
         if response.status_code in (200, 201):
             continue
@@ -155,7 +158,7 @@ def setup_patients(client, setup_tokens):
 def test_login_success(client, user):
     """Test successful login for all user roles."""
     response = client.post(
-        "/token",
+        f"{API_PREFIX}/token",
         data={"username": user["username"], "password": user["password"]}
     )
     assert response.status_code == 200
@@ -167,7 +170,7 @@ def test_login_success(client, user):
 def test_login_wrong_password(client):
     """Test login with incorrect password."""
     response = client.post(
-        "/token",
+        f"{API_PREFIX}/token",
         data={"username": "test_patient", "password": "wrongpass"}
     )
     assert response.status_code == 401
@@ -178,7 +181,7 @@ def test_login_wrong_password(client):
 def test_login_wrong_username(client):
     """Test login with non-existing username."""
     response = client.post(
-        "/token",
+        f"{API_PREFIX}/token",
         data={"username": "nouusuari", "password": "secret123"}
     )
     assert response.status_code == 401
@@ -198,7 +201,7 @@ def test_login_wrong_username(client):
 def test_create_patient_admin(client, patient_data):
     """Admin can create a patient."""
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
-    response = client.post("/patients", json=patient_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/patients", json=patient_data, headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert data["username"] == patient_data["username"]
@@ -208,7 +211,7 @@ def test_create_patient_admin(client, patient_data):
 def test_create_patient_forbidden(client, patient_data, role):
     """Doctor and Patient roles cannot create a patient."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.post("/patients", json=patient_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/patients", json=patient_data, headers=headers)
     assert response.status_code == 403
 
 
@@ -219,7 +222,7 @@ def test_create_patient_forbidden(client, patient_data, role):
 def test_list_patients(client, role):
     """All roles can list patients."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.get("/patients", headers=headers)
+    response = client.get(f"{API_PREFIX}/patients", headers=headers)
     assert response.status_code == 200
     assert isinstance(response.json(), list)
 
@@ -231,7 +234,7 @@ def test_list_patients(client, role):
 def test_get_patient(client, patient_data, role):
     """All roles can retrieve a patient by username."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.get(f"/patients/{patient_data['username']}", headers=headers)
+    response = client.get(f"{API_PREFIX}/patients/{patient_data['username']}", headers=headers)
     assert response.status_code == 200
     assert response.json()["username"] == patient_data["username"]
 
@@ -243,7 +246,7 @@ def test_update_patient_admin(client, patient_data):
     """Admin can update patient details."""
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
     response = client.patch(
-        f"/patients/{patient_data['username']}",
+        f"{API_PREFIX}/patients/{patient_data['username']}",
         json={"name": "Updated Name"},
         headers=headers
     )
@@ -256,7 +259,7 @@ def test_update_patient_forbidden(client, patient_data, role):
     """Doctor and Patient roles cannot update patient."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
     response = client.patch(
-        f"/patients/{patient_data['username']}",
+        f"{API_PREFIX}/patients/{patient_data['username']}",
         json={"name": "Malicious Update"},
         headers=headers
     )
@@ -269,7 +272,7 @@ def test_update_patient_forbidden(client, patient_data, role):
 def test_delete_patient_admin(client, patient_data):
     """Admin can delete a patient."""
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
-    response = client.delete(f"/patients/{patient_data['username']}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/patients/{patient_data['username']}", headers=headers)
     assert response.status_code == 200
     assert "deleted" in response.json()["message"].lower()
 
@@ -278,7 +281,7 @@ def test_delete_patient_admin(client, patient_data):
 def test_delete_patient_forbidden(client, patient_data, role):
     """Doctor and Patient roles cannot delete patient."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.delete(f"/patients/{patient_data['username']}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/patients/{patient_data['username']}", headers=headers)
     assert response.status_code == 403
 
 
@@ -297,7 +300,7 @@ def test_delete_patient_forbidden(client, patient_data, role):
 def test_create_doctor_admin(client, doctor_data, role):
     """Admin can create a doctor."""
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
-    response = client.post("/doctors", json=doctor_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/doctors", json=doctor_data, headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert data["username"] == doctor_data["username"]
@@ -308,7 +311,7 @@ def test_create_doctor_admin(client, doctor_data, role):
 def test_create_doctor_forbidden(client, doctor_data, role):
     """Patient and Doctor roles cannot create a doctor."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.post("/doctors", json=doctor_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/doctors", json=doctor_data, headers=headers)
     assert response.status_code == 403
 
 
@@ -319,7 +322,7 @@ def test_create_doctor_forbidden(client, doctor_data, role):
 def test_get_doctor(client, doctor_data, role):
     """All roles can retrieve a doctor by username."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.get(f"/doctors/{doctor_data['username']}", headers=headers)
+    response = client.get(f"{API_PREFIX}/doctors/{doctor_data['username']}", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert data["username"] == doctor_data["username"]
@@ -333,7 +336,7 @@ def test_update_doctor_admin(client, doctor_data, role):
     """Admin can update doctor details."""
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
     response = client.patch(
-        f"/doctors/{doctor_data['username']}",
+        f"{API_PREFIX}/doctors/{doctor_data['username']}",
         json={"specialty": "Neurology"},
         headers=headers
     )
@@ -347,7 +350,7 @@ def test_update_doctor_forbidden(client, doctor_data, role):
     """Patient and Doctor roles cannot update a doctor."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
     response = client.patch(
-        f"/doctors/{doctor_data['username']}",
+        f"{API_PREFIX}/doctors/{doctor_data['username']}",
         json={"specialty": "Malicious Update"},
         headers=headers
     )
@@ -361,7 +364,7 @@ def test_update_doctor_forbidden(client, doctor_data, role):
 def test_delete_doctor_admin(client, doctor_data, role):
     """Admin can delete a doctor."""
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
-    response = client.delete(f"/doctors/{doctor_data['username']}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/doctors/{doctor_data['username']}", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert "deleted" in data["message"].lower()
@@ -371,7 +374,7 @@ def test_delete_doctor_admin(client, doctor_data, role):
 def test_delete_doctor_forbidden(client, doctor_data, role):
     """Patient and Doctor roles cannot delete a doctor."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.delete(f"/doctors/{doctor_data['username']}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/doctors/{doctor_data['username']}", headers=headers)
     assert response.status_code == 403
 
 
@@ -391,7 +394,7 @@ def setup_diagnosis(client):
     Ensure patient and doctor exist, then create a test diagnosis.
     Returns the created diagnosis ID.
     """
-    ensure_patient_exists(client, "diagpatient", "Diag Patient", "1990-01-01")
+    ensure_patient_exists(client, "diagpatient", "Diag Patient", "1990-01-01", "diagpatient@example.com", "+34 600 000 011")
     ensure_doctor_exists(client, "diagdoctor", "Diag Doctor", "Cardiology")
     headers = {"Authorization": f"Bearer {tokens['doctor']}"}
     diag_data = {
@@ -401,7 +404,7 @@ def setup_diagnosis(client):
         "patient_id": "diagpatient",
         "doctor_id": "diagdoctor"
     }
-    response = client.post("/diagnosis", json=diag_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/diagnosis", json=diag_data, headers=headers)
     assert response.status_code == 200
     return response.json()["id_diagnosis"]
 
@@ -427,7 +430,7 @@ def test_create_diagnosis_forbidden(client, role, setup_diagnosis):
         "patient_id": "diagpatient",
         "doctor_id": "diagdoctor"
     }
-    response = client.post("/diagnosis", json=diag_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/diagnosis", json=diag_data, headers=headers)
     assert response.status_code == 403
 
 
@@ -439,7 +442,7 @@ def test_update_diagnosis_doctor(client, setup_diagnosis, role):
     """Doctor can update a diagnosis."""
     diag_id = setup_diagnosis
     headers = {"Authorization": f"Bearer {tokens['doctor']}"}
-    response = client.patch(f"/diagnosis/{diag_id}", json={"description": "Updated Desc"}, headers=headers)
+    response = client.patch(f"{API_PREFIX}/diagnosis/{diag_id}", json={"description": "Updated Desc"}, headers=headers)
     assert response.status_code == 200
     assert response.json()["description"] == "Updated Desc"
 
@@ -449,7 +452,7 @@ def test_update_diagnosis_forbidden(client, setup_diagnosis, role):
     """Patient and Admin roles cannot update a diagnosis."""
     diag_id = setup_diagnosis
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.patch(f"/diagnosis/{diag_id}", json={"description": "Malicious Update"}, headers=headers)
+    response = client.patch(f"{API_PREFIX}/diagnosis/{diag_id}", json={"description": "Malicious Update"}, headers=headers)
     assert response.status_code == 403
 
 
@@ -461,7 +464,7 @@ def test_delete_diagnosis_doctor(client, setup_diagnosis, role):
     """Doctor can delete a diagnosis."""
     diag_id = setup_diagnosis
     headers = {"Authorization": f"Bearer {tokens['doctor']}"}
-    response = client.delete(f"/diagnosis/{diag_id}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/diagnosis/{diag_id}", headers=headers)
     assert response.status_code == 200
     assert "deleted" in response.json()["message"].lower()
 
@@ -471,7 +474,7 @@ def test_delete_diagnosis_forbidden(client, setup_diagnosis, role):
     """Patient and Admin roles cannot delete a diagnosis."""
     diag_id = setup_diagnosis
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.delete(f"/diagnosis/{diag_id}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/diagnosis/{diag_id}", headers=headers)
     assert response.status_code == 403
 
 
@@ -491,7 +494,7 @@ def setup_appointment(client):
     Ensure patient and doctor exist, then create a test appointment.
     Returns the appointment ID and its data.
     """
-    ensure_patient_exists(client, "apptpatient", "Appt Patient", "1990-01-01")
+    ensure_patient_exists(client, "apptpatient", "Appt Patient", "1990-01-01", "apptpatient@example.com", "+34 600 000 012")
     ensure_doctor_exists(client, "apptdoctor", "Appt Doctor", "General")
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
 
@@ -503,7 +506,7 @@ def setup_appointment(client):
     }
 
     # Create the appointment; ignore if it already exists
-    response = client.post("/appointments", json=appt_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/appointments", json=appt_data, headers=headers)
     if response.status_code not in (200, 400):  # 400 if already exists
         assert response.status_code == 200
 
@@ -526,7 +529,7 @@ def test_create_appointment_forbidden(client, setup_appointment, role):
     """Patient and Doctor roles cannot create an appointment."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
     appointment_data = setup_appointment["data"]
-    response = client.post("/appointments", json=appointment_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/appointments", json=appointment_data, headers=headers)
     assert response.status_code == 403
 
 
@@ -538,7 +541,7 @@ def test_list_appointments(client, setup_appointment, role):
     """All roles can list appointments."""
     appointment_id = setup_appointment["id_appointment"]
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.get("/appointments", headers=headers)
+    response = client.get(f"{API_PREFIX}/appointments", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert any(a["id_appointment"] == appointment_id for a in data)
@@ -552,7 +555,7 @@ def test_get_appointment(client, setup_appointment, role):
     """All roles can retrieve an appointment."""
     appointment_id = setup_appointment["id_appointment"]
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.get(f"/appointments/{appointment_id}", headers=headers)
+    response = client.get(f"{API_PREFIX}/appointments/{appointment_id}", headers=headers)
     assert response.status_code == 200
     assert response.json()["id_appointment"] == appointment_id
 
@@ -565,7 +568,7 @@ def test_update_appointment_admin(client, setup_appointment, role):
     """Admin can update an appointment."""
     appointment_id = setup_appointment["id_appointment"]
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
-    response = client.patch(f"/appointments/{appointment_id}", json={"reason": "Updated reason"}, headers=headers)
+    response = client.patch(f"{API_PREFIX}/appointments/{appointment_id}", json={"reason": "Updated reason"}, headers=headers)
     assert response.status_code == 200
     assert response.json()["reason"] == "Updated reason"
 
@@ -575,7 +578,7 @@ def test_update_appointment_forbidden(client, setup_appointment, role):
     """Patient and Doctor roles cannot update an appointment."""
     appointment_id = setup_appointment["id_appointment"]
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.patch(f"/appointments/{appointment_id}", json={"reason": "Malicious update"}, headers=headers)
+    response = client.patch(f"{API_PREFIX}/appointments/{appointment_id}", json={"reason": "Malicious update"}, headers=headers)
     assert response.status_code == 403
 
 
@@ -587,7 +590,7 @@ def test_delete_appointment_admin(client, setup_appointment, role):
     """Admin can delete an appointment."""
     appointment_id = setup_appointment["id_appointment"]
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
-    response = client.delete(f"/appointments/{appointment_id}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/appointments/{appointment_id}", headers=headers)
     assert response.status_code == 200
     assert "deleted" in response.json()["message"].lower()
 
@@ -597,7 +600,7 @@ def test_delete_appointment_forbidden(client, setup_appointment, role):
     """Patient and Doctor roles cannot delete an appointment."""
     appointment_id = setup_appointment["id_appointment"]
     headers = {"Authorization": f"Bearer {tokens[role]}"}
-    response = client.delete(f"/appointments/{appointment_id}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/appointments/{appointment_id}", headers=headers)
     assert response.status_code == 403
 
 
@@ -618,13 +621,13 @@ def setup_file(client):
     Ensure the patient exists, then upload a test file.
     Returns the file ID.
     """
-    ensure_patient_exists(client, "filepatient", "File Patient", "1990-01-01")
+    ensure_patient_exists(client, "filepatient", "File Patient", "1990-01-01", "filepatient@example.com", "+34 600 000 013")
 
     file_content = b"Hello World"
     file_data = {"file": ("testfile.txt", io.BytesIO(file_content), "text/plain")}
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
 
-    response = client.post("/files/upload?patient_id=filepatient", files=file_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/files/upload?patient_id=filepatient", files=file_data, headers=headers)
     assert response.status_code == 200
 
     file_json = response.json()
@@ -645,13 +648,13 @@ def test_upload_file_admin(client, role, setup_file):
 @pytest.mark.parametrize("role", ["patient"])
 def test_upload_file_forbidden(client, role, setup_file):
     """Patient role cannot upload files."""
-    ensure_patient_exists(client, "filepatient_forbidden", "Forbidden Patient", "1990-01-01")
+    ensure_patient_exists(client, "filepatient_forbidden", "Forbidden Patient", "1990-01-01", "filepatient_forbidden@example.com", "+34 600 000 015")
 
     file_content = b"Malicious"
     file_data = {"file": ("malicious.txt", io.BytesIO(file_content), "text/plain")}
     headers = {"Authorization": f"Bearer {tokens[role]}"}
 
-    response = client.post("/files/upload?patient_id=filepatient_forbidden", files=file_data, headers=headers)
+    response = client.post(f"{API_PREFIX}/files/upload?patient_id=filepatient_forbidden", files=file_data, headers=headers)
     assert response.status_code == 403
 
 
@@ -664,7 +667,7 @@ def test_list_files(client, role, setup_file):
     file_id = setup_file
     headers = {"Authorization": f"Bearer {tokens[role]}"}
 
-    response = client.get("/files", headers=headers)
+    response = client.get(f"{API_PREFIX}/files", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
@@ -680,7 +683,7 @@ def test_get_file(client, role, setup_file):
     file_id = setup_file
     headers = {"Authorization": f"Bearer {tokens[role]}"}
 
-    response = client.get(f"/files/{file_id}", headers=headers)
+    response = client.get(f"{API_PREFIX}/files/{file_id}", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert data["id_file"] == file_id
@@ -696,12 +699,12 @@ def test_delete_file(client, setup_file, role):
     file_id = setup_file
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
 
-    response = client.delete(f"/files/{file_id}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/files/{file_id}", headers=headers)
     assert response.status_code == 200
     assert "deleted" in response.json()["message"].lower()
 
     # Confirm the file no longer exists
-    response2 = client.get(f"/files/{file_id}", headers=headers)
+    response2 = client.get(f"{API_PREFIX}/files/{file_id}", headers=headers)
     assert response2.status_code == 404
 
 
@@ -711,5 +714,5 @@ def test_delete_file_forbidden(client, role, setup_file):
     file_id = setup_file
     headers = {"Authorization": f"Bearer {tokens[role]}"}
 
-    response = client.delete(f"/files/{file_id}", headers=headers)
+    response = client.delete(f"{API_PREFIX}/files/{file_id}", headers=headers)
     assert response.status_code == 403
