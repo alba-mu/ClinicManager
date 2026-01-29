@@ -8,7 +8,7 @@ export default function AboutUs() {
   return (
     <div className="about-container pb-5">
       {/* Encabezado Principal */}
-      <section className="about-header py-5 mb-5" style={{ backgroundColor: 'var(--blue-slate)', color: 'white' }}>
+      <section className="about-header py-5 mb-5 rounded m-3" style={{ backgroundColor: 'var(--accent)', color: 'white' }}>
         <div className="container text-center">
           <h1 className="display-4 fw-bold">Sobre Clinic Manager</h1>
           <p className="lead opacity-75">La convergencia entre tecnología moderna y cuidado médico.</p>
@@ -36,7 +36,7 @@ export default function AboutUs() {
                 <code className="d-block mb-2 text-dark">Backend: FastAPI (Python)</code>
                 <code className="d-block mb-2 text-dark">Frontend: React + TypeScript</code>
                 <code className="d-block mb-2 text-dark">Estilos: Bootstrap + Custom CSS</code>
-                <code className="d-block text-dark">Database: PostgreSQL / SQLite</code>
+                <code className="d-block text-dark">Database: PostgreSQL</code>
              </div>
           </div>
         </div>

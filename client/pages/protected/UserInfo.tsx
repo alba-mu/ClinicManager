@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { getToken, authFetcher } from "../../utils/auth";
+import { getToken, authFetcher, removeToken } from "../../utils/auth";
+import { useNavigate } from "react-router-dom";
 
 interface UserToken {
   username: string;
@@ -10,6 +11,7 @@ export default function UserInfo() {
   const [token] = useState<string | null>(getToken());
   const [user, setUser] = useState<UserToken | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (token) {
@@ -19,23 +21,34 @@ export default function UserInfo() {
     }
   }, [token]);
 
+  const handleLogout = () => {
+    removeToken();
+    window.dispatchEvent(new Event("storage"));
+    navigate("/login");
+  };
+
   if (!token) {
     return (
       <div className="container mt-5">
-        <div className="alert border-0 shadow-sm text-white" style={{ backgroundColor: 'var(--blue-slate)' }} role="alert">
-          <span className="me-2">⛔</span>
-          <div>Sessió no iniciada. Si us plau, accedeix al sistema.</div>
+        <div className="alert border-0 shadow-sm text-white d-flex align-items-center" 
+             style={{ backgroundColor: 'var(--primary)' }} role="alert">
+          <i className="bi bi-person-x-fill me-2"></i>
+          Sessió no iniciada. Si us plau, accedeix al sistema.
         </div>
       </div>
     );
   }
 
-  if (error) return <div className="container mt-5 alert alert-danger">{error}</div>;
+  if (error) return (
+    <div className="container mt-5">
+      <div className="alert alert-danger border-0 shadow-sm">{error}</div>
+    </div>
+  );
   
   if (!user) {
     return (
       <div className="container mt-5 text-center">
-        <div className="spinner-border text-info" style={{ color: 'var(--blue-slate)' }} role="status">
+        <div className="spinner-border" style={{ color: 'var(--primary)' }} role="status">
           <span className="visually-hidden">Carregant...</span>
         </div>
       </div>
@@ -46,55 +59,57 @@ export default function UserInfo() {
     <div className="container mt-5">
       <div className="row justify-content-center">
         <div className="col-md-8 col-lg-6">
-          <div className="card shadow-sm border-0 overflow-hidden">
-            {/* Capçalera - Usant Blue Slate (--blue-slate) */}
-            <div className="card-header border-0 py-4 text-center" style={{ backgroundColor: 'var(--blue-slate)', color: 'white' }}>
+          <div className="card shadow-md border-0 overflow-hidden" style={{ borderRadius: '15px' }}>
+            
+            {/* Cabecera con tu gradiente oficial */}
+            <div className="card-header border-0 py-5 text-center" 
+                 style={{ background: 'var(--nav-gradient)', color: 'var(--white)' }}>
               <div 
                 className="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" 
                 style={{ 
                   width: '80px', 
                   height: '80px', 
                   fontSize: '2rem', 
-                  backgroundColor: 'var(--light-cyan)', 
-                  color: 'var(--blue-slate)',
+                  backgroundColor: 'var(--bg-light)', 
+                  color: 'var(--primary)',
                   fontWeight: 'bold'
                 }}
               >
                 {user.username.charAt(0).toUpperCase()}
               </div>
-              <h3 className="card-title mb-0" style={{ letterSpacing: '0.5px' }}>{user.username}</h3>
+              <h3 className="card-title mb-0 fw-bold">{user.username}</h3>
               <span 
-                className="badge mt-2 text-uppercase fw-normal" 
-                style={{ backgroundColor: 'rgba(255,255,255,0.2)', color: 'var(--light-cyan)' }}
+                className="badge mt-2 text-uppercase fw-bold" 
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--text-main)' }}
               >
                 {user.role}
               </span>
             </div>
 
-            <div className="card-body p-4 bg-white">
-              <h6 className="text-uppercase fw-bold mb-4" style={{ color: 'var(--cool-steel)', fontSize: '0.85rem' }}>
+            <div className="card-body p-4" style={{ backgroundColor: 'var(--white)' }}>
+              <h6 className="text-uppercase fw-bold mb-4" style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', letterSpacing: '1px' }}>
                 Detalls del Perfil
               </h6>
               
               <div className="mb-4">
                 <div className="row align-items-center mb-3">
-                  <div className="col-4 fw-bold" style={{ color: 'var(--blue-slate)' }}>Nom d'usuari</div>
-                  <div className="col-8 text-dark">{user.username}</div>
+                  <div className="col-4 fw-bold" style={{ color: 'var(--primary)' }}>Usuari</div>
+                  <div className="col-8" style={{ color: 'var(--text-main)' }}>{user.username}</div>
                 </div>
                 <div className="row align-items-center mb-3">
-                  <div className="col-4 fw-bold" style={{ color: 'var(--blue-slate)' }}>Rol del sistema</div>
-                  <div className="col-8">{user.role}</div>
+                  <div className="col-4 fw-bold" style={{ color: 'var(--primary)' }}>Rol</div>
+                  <div className="col-8" style={{ color: 'var(--text-main)' }}>{user.role}</div>
                 </div>
               </div>
 
-              {/* Secció Tècnica - Accordion Style */}
-              <div className="mt-4 pt-3 border-top" style={{ borderColor: 'var(--light-blue) !important' }}>
-                <details className="technical-details">
-                  <summary className="small fw-bold cursor-pointer mb-2" style={{ color: 'var(--cool-steel)', cursor: 'pointer' }}>
-                    Informació de seguretat (JWT Token)
+              {/* Información Técnica */}
+              <div className="mt-4 pt-3 border-top" style={{ borderColor: 'var(--bg-light)' }}>
+                <details>
+                  <summary className="small fw-bold mb-2" style={{ color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                    Token de seguretat (JWT)
                   </summary>
-                  <div className="mt-2 p-3 rounded border-1 border-dark">
-                    <code className="small text-break" style={{ color: 'var(--blue-slate)', fontSize: '0.7rem' }}>
+                  <div className="mt-2 p-3 rounded" style={{ backgroundColor: 'var(--bg-light)', border: '1px solid #eee' }}>
+                    <code className="small text-break" style={{ color: 'var(--primary)', fontSize: '0.7rem' }}>
                       {token}
                     </code>
                   </div>
@@ -102,10 +117,15 @@ export default function UserInfo() {
               </div>
             </div>
 
-            {/* Footer amb botó estil propi de la teva paleta */}
-            <div className="card-footer bg-white border-0 text-center pb-4">
-               <button className="btn btn-palette-secondary btn-sm px-4">
-                  Tancar sessió
+            {/* Footer con el botón basado en tu paleta */}
+            <div className="card-footer border-0 text-center pb-4" style={{ backgroundColor: 'var(--white)' }}>
+               <button 
+                 className="btn w-100 py-2 fw-bold" 
+                 onClick={handleLogout}
+                 style={{ backgroundColor: 'var(--warning)', color: 'var(--text-main)', border: 'none' }}
+               >
+                 <i className="bi bi-box-arrow-right me-2"></i>
+                 Tancar sessió
                </button>
             </div>
           </div>

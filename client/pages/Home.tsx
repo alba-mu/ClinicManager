@@ -1,6 +1,5 @@
 import { Map, Marker } from 'pigeon-maps';
 import { Link } from 'react-router-dom';
-import clinicImage from '../assets/clinic-main.jpg'; // Asegúrate de tener una imagen para la sección Hero
 
 export default function HomePage() {
   // Coordenadas de ejemplo para los marcadores

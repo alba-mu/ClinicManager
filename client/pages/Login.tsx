@@ -25,48 +25,72 @@ export default function Login() {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Invalid credentials");
+      if (!res.ok) throw new Error("Usuario o contraseña incorrectos");
+      
       const data = await res.json();
       setToken(data.access_token);
-      window.dispatchEvent(new Event("storage")); // NOTIFICA Menu del canvi
-      navigate("/user"); // redirigeix a User
-      setToken(data.access_token);
+      window.dispatchEvent(new Event("storage")); 
+      navigate("/user"); 
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'An error occurred';
-      setError(message);
+      setError(err instanceof Error ? err.message : 'Error al conectar con el servidor');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-md mx-auto mt-10 p-4 border rounded shadow">
-      <h2 className="text-xl mb-4 text-center">Login</h2>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <input
-          className="border p-2 rounded"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          className="border p-2 rounded"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button
-          className="bg-blue-600 text-white p-2 rounded"
-          type="submit"
-          disabled={loading}
-        >
-          {loading ? "Logging in..." : "Login"}
-        </button>
-        {error && <p className="text-red-600 mt-2">{error}</p>}
-      </form>
+    <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: '70vh' }}>
+      <div className="card shadow-sm border-0 p-4" style={{ maxWidth: '400px', width: '100%', borderRadius: '12px' }}>
+        <div className="text-center mb-4">
+          <h2 className="fw-bold" style={{ color: 'var(--blue-slate)' }}>Bienvenido</h2>
+          <p className="text-muted small">Accede al panel de Clinic Manager</p>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label className="form-label small fw-bold">Usuario</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Ej: alba_admin"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label small fw-bold">Contraseña</label>
+            <input
+              type="password"
+              className="form-control"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          {error && (
+            <div className="alert alert-danger py-2 small" role="alert">
+              {error}
+            </div>
+          )}
+
+          <button
+            className="btn btn-palette-primary w-100 mt-2 py-2"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Iniciando...
+              </>
+            ) : "Entrar"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
