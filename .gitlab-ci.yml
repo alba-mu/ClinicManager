@@ -3,23 +3,32 @@ variables:
   POSTGRES_USER: postgres
   POSTGRES_PASSWORD: password
   POSTGRES_HOST_AUTH_METHOD: trust
+  # Sobreescribimos la variable de GitLab para que apunte al servicio del CI
+  DATABASE_URL: "postgresql://postgres:password@postgres:5432/clinic"
+
 test:
   stage: test
   image: ghcr.io/astral-sh/uv:debian
   variables:
     UV_LINK_MODE: copy
   services:
-    - postgres:18
+    - name: postgres:17-alpine  # Versión estable y ligera
+      alias: postgres           # Esto asegura que el host sea 'postgres'
   script:
     - uv sync
+    # Esperar un poco a que la DB acepte conexiones (opcional pero recomendado)
+    - sleep 5 
     - uv run pytest --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
 
 build:
+  stage: build # Añadido el stage explícito
   image: docker:27.2.0
   services:
     - docker:27.2.0-dind
-  #rules:
-  #  - if: $CI_PIPELINE_SOURCE == "schedule"
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin
     - docker build -t $CI_REGISTRY_IMAGE .
