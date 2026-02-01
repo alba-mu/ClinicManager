@@ -762,7 +762,7 @@ async def list_appointments(db_pool: asyncpg.Pool = Depends(get_postgres)):
     return [Appointment(**r) for r in rows]
 
 
-@clinic_router.get("/{id_appointment}", response_model=Appointment, dependencies=[Depends(require_role(["admin", "doctor", "patient"]))])
+@clinic_router.get("/appointments/{id_appointment}", response_model=Appointment, dependencies=[Depends(require_role(["admin", "doctor", "patient"]))])
 async def get_appointment(
     id_appointment: int,
     db_pool: asyncpg.Pool = Depends(get_postgres),

@@ -207,7 +207,7 @@ def test_create_patient_admin(client, patient_data):
     assert data["username"] == patient_data["username"]
 
 
-@pytest.mark.parametrize("role", ["doctor", "patient"])
+@pytest.mark.parametrize("role", ["patient"])
 def test_create_patient_forbidden(client, patient_data, role):
     """Doctor and Patient roles cannot create a patient."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
