@@ -24,7 +24,7 @@ load_dotenv()
 
 DATABASE_URL = environ.get("DATABASE_URL")
 if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL is not set in environment variables.")
+    raise RuntimeError("DATABASE_URL is not set in environment variables.") 
 
 
 @asynccontextmanager
