@@ -76,7 +76,7 @@ export default function Menu() {
             {/* Solo se muestra si el rol es 'patient' */}
             {user?.role === "patient" && (
               <li className="nav-item">
-                <NavLink to="/me" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>El meu Historial</NavLink>
+                <NavLink to="/me" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Les Meves Dades</NavLink>
               </li>
             )}
 
