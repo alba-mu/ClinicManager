@@ -22,6 +22,7 @@ export default function PatientInfo() {
 
     // Estados
     const [formData, setFormData] = useState<PatientData | null>(null);
+    const [originalData, setOriginalData] = useState<PatientData | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -34,13 +35,13 @@ export default function PatientInfo() {
                 const patient = await authFetcher<PatientData>(`/api/patients/${user.username}`);
 
                 setFormData(patient);
+                setOriginalData(patient); // Guardamos la copia de seguridad aquí
             } catch (err: any) {
                 setError("No s'han pogut carregar les teves dades.");
             } finally {
                 setLoading(false);
             }
         };
-
         loadSessionAndData();
     }, []);
 
@@ -49,6 +50,14 @@ export default function PatientInfo() {
         const { name, value } = e.target;
         setFormData({ ...formData, [name]: value });
         setSuccess(false);
+    };
+
+    const handleReset = () => {
+        if (originalData) {
+            setFormData(originalData);
+            setError(null);
+            setSuccess(false);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -130,7 +139,7 @@ export default function PatientInfo() {
         <div className="container mt-5"><div className="alert alert-danger shadow-sm">{error}</div></div>
     );
 
-    
+
     return (
         <div className="container mt-5 mb-5">
             <div className="row justify-content-center">
@@ -200,11 +209,24 @@ export default function PatientInfo() {
                                     </p>
                                 </div>
 
-                                <div className="d-grid gap-2">
-                                    <button type="submit" className="btn btn-palette-primary py-2 shadow-sm" disabled={saving}>
-                                        {saving ? <span className="spinner-border spinner-border-sm me-2"></span> : <i className="bi bi-save me-2"></i>}
-                                        Actualitzar dades
-                                    </button>
+                                <div className="row g-2 mt-2">
+                                    <div className="col-md-8">
+                                        <button type="submit" className="btn btn-palette-primary py-2 shadow-sm w-100" disabled={saving}>
+                                            {saving ? <span className="spinner-border spinner-border-sm me-2"></span> : <i className="bi bi-save me-2"></i>}
+                                            Actualitzar dades
+                                        </button>
+                                    </div>
+                                    <div className="col-md-4">
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-secondary py-2 w-100"
+                                            onClick={handleReset}
+                                            disabled={saving}
+                                        >
+                                            <i className="bi bi-arrow-counterclockwise me-1"></i>
+                                            Desfer
+                                        </button>
+                                    </div>
                                 </div>
                             </form>
                         </div>
