@@ -34,7 +34,7 @@ export default function Login() {
       const data = await res.json();
       setToken(data.access_token);
       window.dispatchEvent(new Event("storage"));
-      navigate("/user");
+      navigate("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error en connectar amb el servidor');
     } finally {

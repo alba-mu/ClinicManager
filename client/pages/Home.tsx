@@ -5,8 +5,21 @@
 
 import { Map, Marker } from 'pigeon-maps';
 import { Link } from 'react-router-dom';
+import { getToken } from "../utils/auth";
+import { useState, useEffect } from "react";
+
 
 export default function HomePage() {
+  // Estado para saber si el usuario está logueado
+  const [isLoggedIn, setIsLoggedIn] = useState(!!getToken());
+
+  // Actualizamos el estado si cambia el token (por ejemplo, al cerrar sesión)
+  useEffect(() => {
+    const handleStorage = () => setIsLoggedIn(!!getToken());
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
   // Example coordinates for map markers
   const locations = [
     { id: 1, name: "Clínica Central Barcelona", lat: 41.3851, lng: 2.1734 },
@@ -20,18 +33,39 @@ export default function HomePage() {
       {/* Hero section */}
       <section className="hero-section text-center text-white d-flex align-items-center justify-content-center">
         <div className="container">
-          <h1 className="display-4 fw-bold mb-3">
-            La teva salut, la nostra prioritat
-          </h1>
-          <p className="lead mb-4">
-            Gestió mèdica eficient i accessible per a pacients i professionals.
-          </p>
-          <Link
-            to="/login"
-            className="btn btn-palette-primary btn-lg px-5 py-3"
-          >
-            Inicia sessió
-          </Link>
+          {isLoggedIn ? (
+            /* Mensaje para usuarios logueados */
+            <>
+              <h1 className="display-4 fw-bold mb-3">
+                Benvingut/da de nou!
+              </h1>
+              <p className="lead mb-4">
+                Pots accedir al teu perfil per gestionar les teves dades.
+              </p>
+              <Link
+                to="/user"
+                className="btn btn-palette-primary btn-lg px-5 py-3 fw-bold shadow-lg"
+              >
+                Vés al meu perfil
+              </Link>
+            </>
+          ) : (
+            /* Mensaje para usuarios NO logueados */
+            <>
+              <h1 className="display-4 fw-bold mb-3">
+                La teva salut, la nostra prioritat
+              </h1>
+              <p className="lead mb-4">
+                Gestió mèdica eficient i accessible per a pacients i professionals.
+              </p>
+              <Link
+                to="/login"
+                className="btn btn-palette-primary btn-lg px-5 py-3 fw-bold shadow-lg"
+              >
+                Inicia sessió
+              </Link>
+            </>
+          )}
         </div>
       </section>
 
