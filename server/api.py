@@ -294,7 +294,7 @@ async def get_patient(
         raise HTTPException(status_code=500, detail="Internal error fetching patient")
 
 
-@clinic_router.patch("/patients/{username}", response_model=Patient, dependencies=[Depends(require_role(["admin"]))])
+@clinic_router.patch("/patients/{username}", response_model=Patient, dependencies=[Depends(require_role(["patient", "doctor", "admin"]))])
 async def update_patient(
     username: str,
     updates: PatientUpdate,
