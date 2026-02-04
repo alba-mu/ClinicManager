@@ -7,15 +7,43 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import clinicLogo from "../assets/clinic-logo.svg";
-import { getToken, removeToken } from "../utils/auth";
+import { getToken, removeToken, authFetcher } from "../utils/auth";
+
+interface UserData {
+  username: string;
+  role: string;
+}
 
 export default function Menu() {
   const [loggedIn, setLoggedIn] = useState(!!getToken()); // initialize from existing token
+  const [user, setUser] = useState<UserData | null>(null);
   const navigate = useNavigate();
 
+  // Función para obtener datos del usuario
+  const fetchUserRole = () => {
+    if (getToken()) {
+      authFetcher<UserData>("/api/users/me")
+        .then(setUser)
+        .catch(() => setUser(null));
+    } else {
+      setUser(null);
+    }
+  };
+  
   // Listen to storage events to detect token changes from other tabs
   useEffect(() => {
-    const handleStorageChange = () => setLoggedIn(!!getToken());
+    setLoggedIn(!!getToken());
+    if (!!getToken()) {
+      fetchUserRole();
+    }
+
+    const handleStorageChange = () => {
+      const isToken = !!getToken();
+      setLoggedIn(isToken);
+      if (isToken) fetchUserRole();
+      else setUser(null);
+    };
+
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
@@ -23,7 +51,8 @@ export default function Menu() {
   const handleLogout = () => {
     removeToken();
     setLoggedIn(false);
-    navigate("/login"); // redirect to login
+    setUser(null);
+    navigate("/login");
   };
 
   return (
@@ -43,6 +72,21 @@ export default function Menu() {
             <li className="nav-item">
               <NavLink end to="/" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Inici</NavLink>
             </li>
+            
+            {/* Solo se muestra si el rol es 'patient' */}
+            {user?.role === "patient" && (
+              <li className="nav-item">
+                <NavLink to="/me" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>El meu Historial</NavLink>
+              </li>
+            )}
+
+            {/* Solo se muestra si el rol es 'doctor' o 'admin' */}
+            {(user?.role === "doctor" || user?.role === "admin") && (
+              <li className="nav-item">
+                <NavLink to="/patients" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Gestió Pacients</NavLink>
+              </li>
+            )}
+
             <li className="nav-item">
               <NavLink to="/about" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Sobre nosaltres</NavLink>
             </li>
@@ -50,17 +94,17 @@ export default function Menu() {
             {loggedIn ? (
               <>
                 <li className="nav-item">
-                  <NavLink to="/user" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>El meu perfil</NavLink>
+                  <NavLink to="/user" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Perfil</NavLink>
                 </li>
                 <li className="nav-item ms-lg-3">
-                  <button className="btn btn-palette-accent btn-sm shadow-sm" onClick={handleLogout} aria-label="Tancar sessió">
+                  <button className="btn btn-palette-accent btn-sm shadow-sm px-3" onClick={handleLogout}>
                     Tancar sessió
                   </button>
                 </li>
               </>
             ) : (
               <li className="nav-item ms-lg-3">
-                <NavLink to="/login" className="btn btn-palette-primary btn-sm shadow-sm">
+                <NavLink to="/login" className="btn btn-palette-primary btn-sm shadow-sm px-3">
                   Iniciar sessió
                 </NavLink>
               </li>
