@@ -1,21 +1,35 @@
 /**
  * File: utils/auth.ts
- * Description: Simple helpers to persist a JWT in localStorage and an
- * authenticated fetch helper that attaches the token to requests.
+ * Description: Helpers to persist JWT and an authenticated fetcher supporting options.
  */
-// Save / retrieve token
+
 export const getToken = () => localStorage.getItem("access_token");
 export const setToken = (token: string) => localStorage.setItem("access_token", token);
 export const removeToken = () => localStorage.removeItem("access_token");
 
-// Authenticated fetcher (usable with SWR or directly)
-export const authFetcher = <T>(url: string): Promise<T> => {
+/**
+ * Authenticated fetcher
+ * Now accepts an optional 'options' argument to support PATCH, POST, etc.
+ */
+export const authFetcher = <T>(url: string, options?: RequestInit): Promise<T> => {
   const token = getToken();
-  if (!token) throw new Error("Not authenticated");
+  
+  // Combinamos las cabeceras por defecto con las que vengan en 'options'
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options?.headers || {}),
+  };
+
   return fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  }).then(res => {
-    if (!res.ok) throw new Error("Error fetching data");
+    ...options, // Propaga method, body, etc.
+    headers,
+  }).then(async (res) => {
+    if (!res.ok) {
+      // Intentamos extraer el detalle del error del backend (FastAPI suele usar {detail: "..."})
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.detail || "Error en la petició");
+    }
     return res.json() as Promise<T>;
   });
 };
