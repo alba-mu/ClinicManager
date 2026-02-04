@@ -22,10 +22,10 @@ export default function HomePage() {
 
   // Example coordinates for map markers
   const locations = [
-    { id: 1, name: "Clínica Central Barcelona", lat: 41.3851, lng: 2.1734 },
-    { id: 2, name: "Clínica Sede Madrid", lat: 40.4168, lng: -3.7038 },
-    { id: 3, name: "Clínica Valencia Centro", lat: 39.4699, lng: -0.3763 },
-    { id: 4, name: "Clínica Sevilla Este", lat: 37.3891, lng: -5.9845 },
+    { id: 1, name: "Clínica Diagonal Mar", lat: 41.4088, lng: 2.2139 },
+    { id: 2, name: "Clínica Eixample Central", lat: 41.3935, lng: 2.1645 },
+    { id: 3, name: "Clínica Gràcia Salut", lat: 41.4026, lng: 2.1572 },
+    { id: 4, name: "Clínica Les Corts", lat: 41.3858, lng: 2.1287 },
   ];
 
   return (
@@ -110,7 +110,7 @@ export default function HomePage() {
         <div className="container">
           <h2 className="text-center mb-5 fw-bold text-main">Les nostres clíniques</h2>
           <div className="map-container rounded shadow">
-            <Map defaultCenter={[40.0, -2.0]} defaultZoom={6} height={400}>
+            <Map defaultCenter={[41.3950, 2.17]} defaultZoom={13} height={400}>
               {locations.map((loc) => (
                 <Marker
                   key={loc.id}
