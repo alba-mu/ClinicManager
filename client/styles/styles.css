@@ -64,6 +64,25 @@ body {
     font-weight: 600;
 }
 
+/* Corrección para menú hamburguesa (pantallas pequeñas) */
+@media (max-width: 991.98px) {
+    .nav-link::after {
+        left: 2%;            /* Alineamos al inicio del texto */
+        transform: none;    /* Eliminamos el centrado */
+    }
+
+    .nav-link:hover::after, 
+    .nav-link.active::after {
+        width: 60px;        /* Una línea corta y elegante a la izquierda */
+    }
+    
+    /* Opcional: un poco de padding extra para que no pegue al borde */
+    .navbar-nav {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+}
+
 
 /* ============================================
        BUTTONS USING THE THEME
