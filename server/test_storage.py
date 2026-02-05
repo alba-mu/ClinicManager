@@ -12,8 +12,8 @@ from storage import client
 def test_list():
     """
     Verify that the storage client can list buckets and that the
-    expected bucket ('dawbio2-test') exists.
+    expected bucket ('dawbio2-alba') exists.
     """
     buckets = client.list_buckets()
     bucket_names = [bucket.name for bucket in buckets]
-    assert "dawbio2-test" in bucket_names, f"Bucket 'dawbio2-test' not found. Available buckets: {bucket_names}"
+    assert "dawbio2-alba" in bucket_names, f"Bucket 'dawbio2-alba' not found. Available buckets: {bucket_names}"

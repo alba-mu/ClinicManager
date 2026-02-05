@@ -14,6 +14,7 @@ interface PatientData {
     username: string;
     name: string;
     birthdate: string;
+    dni: string | null;
     email: string | null;
     phone: string | null;
 }
@@ -27,6 +28,22 @@ export default function PatientInfo() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
+
+    /**
+     * Valida un DNI español (8 números y letra de control)
+     */
+    const validateDNI = (dni: string): boolean => {
+        const letters = "TRWAGMYFPDXBNJZSQVHLCKE";
+        const match = dni.toUpperCase().match(/^(\d{8})([A-Z])$/);
+
+        if (!match) return false;
+
+        const number = parseInt(match[1], 10);
+        const letter = match[2];
+        const expectedLetter = letters[number % 23];
+
+        return letter === expectedLetter;
+    };
 
     useEffect(() => {
         const loadSessionAndData = async () => {
@@ -64,7 +81,6 @@ export default function PatientInfo() {
         e.preventDefault();
         if (!formData) return;
 
-        // 1. Resetear estados de feedback
         setSaving(true);
         setError(null);
         setSuccess(false);
@@ -76,32 +92,37 @@ export default function PatientInfo() {
 
         // Limpieza de datos
         const cleanPhone = formData.phone ? formData.phone.replace(/\s+/g, "") : "";
+        const cleanDNI = formData.dni ? formData.dni.trim().toUpperCase() : "";
 
-        // 3. Validaciones lógicas
         try {
-            // Campos vacíos obligatorios
+            // Validaciones básicas de presencia
             if (!formData.name.trim()) throw new Error("El nom és obligatori.");
             if (!formData.birthdate) throw new Error("La data de naixement és obligatòria.");
+            if (!cleanDNI) throw new Error("El DNI és obligatori.");
+            if (!formData.email) throw new Error("El correu electrònic és obligatori.");
 
-            // Validación de formato de Nombre
+            // Validación de DNI
+            if (!validateDNI(cleanDNI)) {
+                throw new Error("El DNI no és vàlid: la lletra no correspon al número o el format és incorrecte.");
+            }
+
+            // Validación de Nombre
             if (!nameRegex.test(formData.name.trim())) {
                 throw new Error("El nom no és vàlid: mínim 3 caràcters i només admet lletres.");
             }
 
-            // Validación de Email (si se proporciona)
+            // Validación de Email
             if (formData.email && !emailRegex.test(formData.email)) {
                 throw new Error("El format del correu electrònic no és correcte.");
             }
 
-            // Validación de Teléfono (si se proporciona)
+            // Validación de Teléfono
             if (cleanPhone && !phoneRegex.test(cleanPhone)) {
                 throw new Error("El número de telèfon no és vàlid.");
             }
 
-            // Validación de Fecha (no puede ser futura)
-            const selectedDate = new Date(formData.birthdate);
-            const today = new Date();
-            if (selectedDate > today) {
+            // Validación de Fecha
+            if (new Date(formData.birthdate) > new Date()) {
                 throw new Error("La data de naixement no pot ser futura.");
             }
 
@@ -111,17 +132,17 @@ export default function PatientInfo() {
                 body: JSON.stringify({
                     name: formData.name.trim(),
                     birthDate: formData.birthdate,
+                    dni: cleanDNI, // Enviamos el DNI limpio y en mayúsculas
                     email: formData.email?.trim() || null,
-                    phone: formData.phone?.trim() || null,
+                    phone: cleanPhone || null,
                 }),
             });
 
             setSuccess(true);
-            window.scrollTo(0, 0); // Opcional: subir al inicio para ver el éxito
+            window.scrollTo(0, 0);
             setTimeout(() => setSuccess(false), 4000);
 
         } catch (err: any) {
-            // Captura tanto errores de validación manual como errores de la API
             setError(err.message || "Error en actualitzar les dades.");
         } finally {
             setSaving(false);
@@ -184,9 +205,22 @@ export default function PatientInfo() {
                                     </div>
                                 </div>
 
+                                {/* DNI */}
+                                <div className="mb-3">
+                                    <label className="form-label fw-bold text-secondary small">
+                                        DNI <span className="text-danger">*</span>
+                                    </label>
+                                    <div className="input-group">
+                                        <span className="input-group-text bg-light border-end-0"><i className="bi bi-credit-card"></i></span>
+                                        <input type="text" name="dni" className="form-control border-start-0" value={formData?.dni || ""} onChange={handleChange} />
+                                    </div>
+                                </div>
+
                                 {/* Correu Electrònic */}
                                 <div className="mb-3">
-                                    <label className="form-label fw-bold text-secondary small">CORREU ELECTRÒNIC</label>
+                                    <label className="form-label fw-bold text-secondary small">
+                                        CORREU ELECTRÒNIC <span className="text-danger">*</span>
+                                    </label>
                                     <div className="input-group">
                                         <span className="input-group-text bg-light border-end-0"><i className="bi bi-envelope"></i></span>
                                         <input type="email" name="email" className="form-control border-start-0" value={formData?.email || ""} onChange={handleChange} />

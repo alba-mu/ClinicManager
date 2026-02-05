@@ -344,12 +344,12 @@ async def init_db(pool: asyncpg.Pool) -> None:
             # hashed passwords for users.
 
             patients = [
-                ("pat1", "Anna Martí", "1985-02-14", "12345678A", "anna.marti@example.com", "+34 600 111 001"),
-                ("pat2", "Joan Puig", "1978-07-22", "87654321B", "joan.puig@example.com", "+34 600 111 002"),
-                ("pat3", "Marta Soler", "1992-11-03", "23456789C", "marta.soler@example.com", "+34 600 111 003"),
-                ("pat4", "Oriol Ferrer", "1989-05-18", "34567890D", "oriol.ferrer@example.com", "+34 600 111 004"),
-                ("pat5", "Laia Roca", "2000-09-30", "45678901E", "laia.roca@example.com", "+34 600 111 005"),
-                ("pat6", "Marc Vidal", "1970-01-09", "56789012F", "marc.vidal@example.com", "+34 600 111 006"),
+                ("pat1", "Anna Martí", "1985-02-14", "12345678Z", "anna.marti@example.com", "+34 600 111 001"),
+                ("pat2", "Joan Puig", "1978-07-22", "87654321X", "joan.puig@example.com", "+34 600 111 002"),
+                ("pat3", "Marta Soler", "1992-11-03", "23456789D", "marta.soler@example.com", "+34 600 111 003"),
+                ("pat4", "Oriol Ferrer", "1989-05-18", "34567890V", "oriol.ferrer@example.com", "+34 600 111 004"),
+                ("pat5", "Laia Roca", "2000-09-30", "45678901G", "laia.roca@example.com", "+34 600 111 005"),
+                ("pat6", "Marc Vidal", "1970-01-09", "56789012B", "marc.vidal@example.com", "+34 600 111 006"),
             ]
 
             doctors = [
