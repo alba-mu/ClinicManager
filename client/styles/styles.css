@@ -49,10 +49,10 @@ body {
     width: 0;
     height: 2px;
     bottom: 5px;
-    left: 50%;
+    left: 50%; 
     background-color: var(--accent);
     transition: all 0.3s ease;
-    transform: translateX(-50%);
+    transform: translateX(-50%); 
 }
 
 .nav-link:hover::after, .nav-link.active::after {
