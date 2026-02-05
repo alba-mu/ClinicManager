@@ -26,7 +26,7 @@ def client():
         yield c
 
 
-def ensure_patient_exists(client, username: str, name: str, birth_date: str, email: str, phone: str):
+def ensure_patient_exists(client, username: str, name: str, birth_date: str, email: str, phone: str, dni: str):
     """
     Ensure that a patient exists in the system. Creates it if missing.
     """
@@ -35,7 +35,8 @@ def ensure_patient_exists(client, username: str, name: str, birth_date: str, ema
         response = client.post(f"{API_PREFIX}/patients", json={
             "username": username,
             "name": name,
-            "birthDate": birth_date,
+            "birthdate": birth_date,
+            "dni": dni,
             "email": email,
             "phone": phone,
         }, headers=headers)
@@ -112,7 +113,8 @@ def patient_data():
     return {
         "username": "patient_testuser",
         "name": "Test User",
-        "birthDate": "1990-01-01",
+        "birthdate": "1990-01-01",
+        "dni": "T0000001A",
         "email": "patient_testuser@example.com",
         "phone": "+34 600 000 010",
     }
@@ -133,10 +135,10 @@ def setup_patients(client, setup_tokens):
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
 
     patients = [
-        {"username": "diagpatient", "name": "Diag Patient", "birthDate": "1990-01-01", "email": "diagpatient@example.com", "phone": "+34 600 000 011"},
-        {"username": "apptpatient", "name": "Appt Patient", "birthDate": "1990-01-01", "email": "apptpatient@example.com", "phone": "+34 600 000 012"},
-        {"username": "filepatient", "name": "File Patient", "birthDate": "1990-01-01", "email": "filepatient@example.com", "phone": "+34 600 000 013"},
-        {"username": "filepatient2", "name": "File Patient 2", "birthDate": "1990-01-01", "email": "filepatient2@example.com", "phone": "+34 600 000 014"}
+        {"username": "diagpatient", "name": "Diag Patient", "birthdate": "1990-01-01", "dni": "D0000001A", "email": "diagpatient@example.com", "phone": "+34 600 000 011"},
+        {"username": "apptpatient", "name": "Appt Patient", "birthdate": "1990-01-01", "dni": "A0000002B", "email": "apptpatient@example.com", "phone": "+34 600 000 012"},
+        {"username": "filepatient", "name": "File Patient", "birthdate": "1990-01-01", "dni": "F0000003C", "email": "filepatient@example.com", "phone": "+34 600 000 013"},
+        {"username": "filepatient2", "name": "File Patient 2", "birthdate": "1990-01-01", "dni": "F0000004D", "email": "filepatient2@example.com", "phone": "+34 600 000 014"}
     ]
 
     for p in patients:
@@ -209,22 +211,48 @@ def test_create_patient_admin(client, patient_data):
 
 @pytest.mark.parametrize("role", ["patient"])
 def test_create_patient_forbidden(client, patient_data, role):
-    """Doctor and Patient roles cannot create a patient."""
+    """Patient role cannot create a patient (doctors are allowed)."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
     response = client.post(f"{API_PREFIX}/patients", json=patient_data, headers=headers)
     assert response.status_code == 403
 
 
+def test_create_patient_doctor(client):
+    """Doctor can create a patient."""
+    payload = {
+        "username": "patient_by_doc",
+        "name": "Doc Created",
+        "birthdate": "1991-02-02",
+        "dni": "DOC00001X",
+        "email": "patient_by_doc@example.com",
+        "phone": "+34 600 000 020",
+    }
+    headers = {"Authorization": f"Bearer {tokens['doctor']}"}
+    # remove before creating to be idempotent (use admin for deletes)
+    client.delete(f"{API_PREFIX}/patients/{payload['username']}", headers={"Authorization": f"Bearer {tokens['admin']}"})
+    response = client.post(f"{API_PREFIX}/patients", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["username"] == payload["username"]
+
+
 # -----------------------------
 # LIST PATIENTS
 # -----------------------------
-@pytest.mark.parametrize("role", ["admin", "doctor", "patient"])
+@pytest.mark.parametrize("role", ["admin", "doctor"])
 def test_list_patients(client, role):
-    """All roles can list patients."""
+    """Admin and Doctor can list patients (patients not allowed)."""
     headers = {"Authorization": f"Bearer {tokens[role]}"}
     response = client.get(f"{API_PREFIX}/patients", headers=headers)
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+
+
+def test_list_patients_patient_forbidden(client):
+    """Patient role cannot list all patients."""
+    headers = {"Authorization": f"Bearer {tokens['patient']}"}
+    response = client.get(f"{API_PREFIX}/patients", headers=headers)
+    assert response.status_code == 403
 
 
 # -----------------------------
@@ -254,16 +282,28 @@ def test_update_patient_admin(client, patient_data):
     assert response.json()["name"] == "Updated Name"
 
 
-@pytest.mark.parametrize("role", ["doctor", "patient"])
-def test_update_patient_forbidden(client, patient_data, role):
-    """Doctor and Patient roles cannot update patient."""
-    headers = {"Authorization": f"Bearer {tokens[role]}"}
+def test_update_patient_doctor(client, patient_data):
+    """Doctor can update patient details."""
+    headers = {"Authorization": f"Bearer {tokens['patient']}"}
     response = client.patch(
         f"{API_PREFIX}/patients/{patient_data['username']}",
-        json={"name": "Malicious Update"},
+        json={"name": "Patient Updated"},
         headers=headers
     )
-    assert response.status_code == 403
+    assert response.status_code == 200
+    assert response.json()["name"] == "Patient Updated"
+
+
+def test_update_patient_doctor(client, patient_data):
+    """Doctor can update patient details."""
+    headers = {"Authorization": f"Bearer {tokens['doctor']}"}
+    response = client.patch(
+        f"{API_PREFIX}/patients/{patient_data['username']}",
+        json={"name": "Doctor Updated"},
+        headers=headers
+    )
+    assert response.status_code == 200
+    assert response.json()["name"] == "Doctor Updated"
 
 
 # -----------------------------
@@ -394,7 +434,7 @@ def setup_diagnosis(client):
     Ensure patient and doctor exist, then create a test diagnosis.
     Returns the created diagnosis ID.
     """
-    ensure_patient_exists(client, "diagpatient", "Diag Patient", "1990-01-01", "diagpatient@example.com", "+34 600 000 011")
+    ensure_patient_exists(client, "diagpatient", "Diag Patient", "1990-01-01", "diagpatient@example.com", "+34 600 000 011", "D0000001A")
     ensure_doctor_exists(client, "diagdoctor", "Diag Doctor", "Cardiology")
     headers = {"Authorization": f"Bearer {tokens['doctor']}"}
     diag_data = {
@@ -494,7 +534,7 @@ def setup_appointment(client):
     Ensure patient and doctor exist, then create a test appointment.
     Returns the appointment ID and its data.
     """
-    ensure_patient_exists(client, "apptpatient", "Appt Patient", "1990-01-01", "apptpatient@example.com", "+34 600 000 012")
+    ensure_patient_exists(client, "apptpatient", "Appt Patient", "1990-01-01", "apptpatient@example.com", "+34 600 000 012", "A0000002B")
     ensure_doctor_exists(client, "apptdoctor", "Appt Doctor", "General")
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
 
@@ -621,7 +661,7 @@ def setup_file(client):
     Ensure the patient exists, then upload a test file.
     Returns the file ID.
     """
-    ensure_patient_exists(client, "filepatient", "File Patient", "1990-01-01", "filepatient@example.com", "+34 600 000 013")
+    ensure_patient_exists(client, "filepatient", "File Patient", "1990-01-01", "filepatient@example.com", "+34 600 000 013", "F0000003C")
 
     file_content = b"Hello World"
     file_data = {"file": ("testfile.txt", io.BytesIO(file_content), "text/plain")}
@@ -648,7 +688,7 @@ def test_upload_file_admin(client, role, setup_file):
 @pytest.mark.parametrize("role", ["patient"])
 def test_upload_file_forbidden(client, role, setup_file):
     """Patient role cannot upload files."""
-    ensure_patient_exists(client, "filepatient_forbidden", "Forbidden Patient", "1990-01-01", "filepatient_forbidden@example.com", "+34 600 000 015")
+    ensure_patient_exists(client, "filepatient_forbidden", "Forbidden Patient", "1990-01-01", "filepatient_forbidden@example.com", "+34 600 000 015", "F0000005E")
 
     file_content = b"Malicious"
     file_data = {"file": ("malicious.txt", io.BytesIO(file_content), "text/plain")}

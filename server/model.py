@@ -32,6 +32,7 @@ class Patient(BaseModel):
     username: str
     name: str
     birthDate: date = Field(alias="birthdate")
+    dni: str = Field(..., max_length=9)
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
 
@@ -47,7 +48,8 @@ class PatientCreate(BaseModel):
     """
     username: str = Field(..., max_length=50)
     name: str = Field(..., max_length=100)
-    birthDate: date
+    birthDate: date = Field(alias="birthdate")
+    dni: str = Field(..., max_length=9)
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
 
@@ -61,7 +63,8 @@ class PatientUpdate(BaseModel):
         birthDate (Optional[date]): Birthdate of the patient.
     """
     name: Optional[str] = Field(None, max_length=100)
-    birthDate: Optional[date] = None
+    birthDate: Optional[date] = Field(None, alias="birthdate")
+    dni: Optional[str] = Field(None, max_length=9)
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
 

@@ -61,7 +61,8 @@ CREATE TABLE IF NOT EXISTS patients (
     username VARCHAR(50) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     birthDate DATE NOT NULL,
-    email VARCHAR(100) UNIQUE,
+    dni CHAR(9) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
     phone VARCHAR(20)
 );
 """
@@ -343,12 +344,12 @@ async def init_db(pool: asyncpg.Pool) -> None:
             # hashed passwords for users.
 
             patients = [
-                ("pat1", "Anna Martí", "1985-02-14", "anna.marti@example.com", "+34 600 111 001"),
-                ("pat2", "Joan Puig", "1978-07-22", "joan.puig@example.com", "+34 600 111 002"),
-                ("pat3", "Marta Soler", "1992-11-03", "marta.soler@example.com", "+34 600 111 003"),
-                ("pat4", "Oriol Ferrer", "1989-05-18", "oriol.ferrer@example.com", "+34 600 111 004"),
-                ("pat5", "Laia Roca", "2000-09-30", "laia.roca@example.com", "+34 600 111 005"),
-                ("pat6", "Marc Vidal", "1970-01-09", "marc.vidal@example.com", "+34 600 111 006"),
+                ("pat1", "Anna Martí", "1985-02-14", "12345678A", "anna.marti@example.com", "+34 600 111 001"),
+                ("pat2", "Joan Puig", "1978-07-22", "87654321B", "joan.puig@example.com", "+34 600 111 002"),
+                ("pat3", "Marta Soler", "1992-11-03", "23456789C", "marta.soler@example.com", "+34 600 111 003"),
+                ("pat4", "Oriol Ferrer", "1989-05-18", "34567890D", "oriol.ferrer@example.com", "+34 600 111 004"),
+                ("pat5", "Laia Roca", "2000-09-30", "45678901E", "laia.roca@example.com", "+34 600 111 005"),
+                ("pat6", "Marc Vidal", "1970-01-09", "56789012F", "marc.vidal@example.com", "+34 600 111 006"),
             ]
 
             doctors = [
@@ -361,14 +362,14 @@ async def init_db(pool: asyncpg.Pool) -> None:
             ]
 
             # Insert patients (convert birthDate strings to date objects)
-            for u, name, bdate, email, phone in patients:
+            for u, name, bdate, dni, email, phone in patients:
                 bdate_val = bdate
                 if isinstance(bdate, str):
                     # parse ISO date string to datetime.date
                     bdate_val = datetime.date.fromisoformat(bdate)
                 await conn.execute(
-                    "INSERT INTO patients (username, name, birthDate, email, phone) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (username) DO NOTHING",
-                    u, name, bdate_val, email, phone
+                    "INSERT INTO patients (username, name, birthDate, dni, email, phone) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (username) DO NOTHING",
+                    u, name, bdate_val, dni, email, phone
                 )
 
             # Insert doctors

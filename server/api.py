@@ -212,13 +212,13 @@ async def create_patient(
         Patient: Created patient record.
     """
     query = """
-        INSERT INTO patients (username, name, birthDate, email, phone)
-        VALUES ($1, $2, $3, $4, $5)
-        RETURNING username, name, birthDate, email, phone
+        INSERT INTO patients (username, name, birthDate, dni, email, phone)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING username, name, birthDate, dni, email, phone
     """
     try:
         async with db_pool.acquire() as conn:
-            row = await conn.fetchrow(query, patient.username, patient.name, patient.birthDate, patient.email, patient.phone)
+            row = await conn.fetchrow(query, patient.username, patient.name, patient.birthDate, patient.dni, patient.email, patient.phone)
 
         if not row:
             raise HTTPException(status_code=500, detail="Failed to create patient")
@@ -232,7 +232,7 @@ async def create_patient(
         raise HTTPException(status_code=500, detail="Internal error creating patient")
 
 
-@clinic_router.get("/patients", response_model=List[Patient], dependencies=[Depends(require_role(["admin", "doctor", "patient"]))])
+@clinic_router.get("/patients", response_model=List[Patient], dependencies=[Depends(require_role(["admin", "doctor"]))])
 async def list_patients(
     db_pool: asyncpg.Pool = Depends(get_postgres),
 ) -> List[Patient]:
@@ -248,7 +248,7 @@ async def list_patients(
     Returns:
         List[Patient]: List of all patients in the system.
     """
-    query = "SELECT username, name, birthDate, email, phone FROM patients ORDER BY username"
+    query = "SELECT username, name, birthDate, dni, email, phone FROM patients ORDER BY username"
 
     try:
         async with db_pool.acquire() as conn:
@@ -278,7 +278,7 @@ async def get_patient(
     Returns:
         Patient: Patient data for the specified username.
     """
-    query = "SELECT username, name, birthDate, email, phone FROM patients WHERE username=$1"
+    query = "SELECT username, name, birthDate, dni, email, phone FROM patients WHERE username=$1"
 
     try:
         async with db_pool.acquire() as conn:
@@ -318,15 +318,16 @@ async def update_patient(
         UPDATE patients
         SET name = COALESCE($1, name),
             birthDate = COALESCE($2, birthDate),
-            email = COALESCE($3, email),
-            phone = COALESCE($4, phone)
-        WHERE username = $5
-        RETURNING username, name, birthDate, email, phone
+            dni = COALESCE($3, dni),
+            email = COALESCE($4, email),
+            phone = COALESCE($5, phone)
+        WHERE username = $6
+        RETURNING username, name, birthDate, dni, email, phone
     """
 
     try:
         async with db_pool.acquire() as conn:
-            row = await conn.fetchrow(query, updates.name, updates.birthDate, updates.email, updates.phone, username)
+            row = await conn.fetchrow(query, updates.name, updates.birthDate, updates.dni, updates.email, updates.phone, username)
 
         if not row:
             raise HTTPException(status_code=404, detail="Patient not found")
