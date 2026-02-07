@@ -12,17 +12,17 @@ export default function AboutUs() {
   return (
     <div className="about-container pb-5">
       {/* Main header */}
-      <section className="about-header py-5 mb-5 rounded m-3" style={{ backgroundColor: 'var(--accent)', color: 'white' }}>
+      <section className="about-header py-3 mb-5 rounded m-3" style={{ backgroundColor: 'var(--primary)', color: 'white' }}>
         <div className="container text-center">
           <h1 className="display-4 fw-bold">Sobre Clinic Manager</h1>
-          <p className="lead opacity-75">La convergència entre tecnologia moderna i cura mèdica.</p>
+          <p className="lead opacity-75 mb-0">La convergència entre tecnologia moderna i cura mèdica.</p>
         </div>
       </section>
 
       <div className="container">
         {/* Mission section */}
-        <div className="row align-items-center mb-5">
-          <div className="col-lg-6">
+        <div className="row align-items-center mb-4">
+          <div className="col-lg-8">
             <h2 className="fw-bold mb-4" style={{ color: 'var(--primary)' }}>La nostra missió</h2>
             <p className="text-secondary fs-5">
               Clinic Manager va néixer com un projecte acadèmic dissenyat per simplificar la gestió
@@ -34,7 +34,7 @@ export default function AboutUs() {
               i l'agilitat de <strong>React + Vite</strong> al frontend.
             </p>
           </div>
-          <div className="col-lg-6">
+          <div className="col-lg-4">
             <div className="p-4 rounded-4 shadow-sm bg-white border">
               <h4 className="fw-bold mb-3">Stack tecnològic</h4>
               <code className="d-block mb-2 text-dark">Backend: FastAPI (Python)</code>
@@ -46,7 +46,7 @@ export default function AboutUs() {
         </div>
 
         {/* Values section (cards) */}
-        <div className="row g-4 mb-5">
+        <div className="row g-4 mb-4">
           {values.map((v, i) => (
             <div className="col-md-4" key={i}>
               <div className="card h-100 border-0 shadow-sm p-4 text-center value-card">

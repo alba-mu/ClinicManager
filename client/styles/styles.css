@@ -163,6 +163,8 @@ body {
     min-height: 65vh;
     position: relative;
     overflow: hidden;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
 }
 
 .hero-section::before {
