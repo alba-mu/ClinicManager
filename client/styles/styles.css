@@ -37,7 +37,7 @@ body {
 }
 
 .nav-link {
-    color: rgba(255,255,255,0.85) !important;
+    color: #ffffff !important;
     font-weight: 500;
     position: relative;
     transition: color 0.3s ease;
@@ -64,10 +64,17 @@ body {
     font-weight: 600;
 }
 
+/* Dropdown trigger should look like nav links but without underline effect */
+.nav-link.no-underline::after,
+.nav-link.no-underline:hover::after,
+.nav-link.no-underline.active::after {
+    display: none;
+}
+
 /* Corrección para menú hamburguesa (pantallas pequeñas) */
-@media (max-width: 991.98px) {
+@media (max-width: 768px) {
     .nav-link::after {
-        left: 2%;            /* Alineamos al inicio del texto */
+        left: 10%;            /* Alineamos al inicio del texto */
         transform: none;    /* Eliminamos el centrado */
     }
 

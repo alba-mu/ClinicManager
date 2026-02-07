@@ -46,7 +46,7 @@ export default function HomePage() {
                 to="/user"
                 className="btn btn-palette-primary btn-lg px-5 py-3 fw-bold shadow-lg"
               >
-                Vés al meu perfil
+                Vés al teu perfil
               </Link>
             </>
           ) : (

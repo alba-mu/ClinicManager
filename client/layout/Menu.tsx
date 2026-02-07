@@ -4,7 +4,7 @@
  * authentication actions (login/logout). Uses token presence to toggle
  * authenticated UI.
  */
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import clinicLogo from "../assets/clinic-logo.svg";
 import { getToken, removeToken, authFetcher } from "../utils/auth";
@@ -17,8 +17,6 @@ interface UserData {
 export default function Menu() {
   const [loggedIn, setLoggedIn] = useState(!!getToken());
   const [user, setUser] = useState<UserData | null>(null);
-  const [showDropdown, setShowDropdown] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
   const fetchUserRole = () => {
@@ -26,117 +24,109 @@ export default function Menu() {
       authFetcher<UserData>("/api/users/me")
         .then(setUser)
         .catch(() => setUser(null));
+    } else {
+      setUser(null);
     }
   };
-  
-  useEffect(() => {
-    if (loggedIn) fetchUserRole();
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowDropdown(false);
-      }
+  useEffect(() => {
+    setLoggedIn(!!getToken());
+    if (!!getToken()) fetchUserRole();
+
+    const handleStorageChange = () => {
+      const isToken = !!getToken();
+      setLoggedIn(isToken);
+      if (isToken) fetchUserRole();
+      else setUser(null);
     };
-    window.addEventListener("mousedown", handleClickOutside);
-    return () => window.removeEventListener("mousedown", handleClickOutside);
-  }, [loggedIn]);
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   const handleLogout = () => {
-    setShowDropdown(false);
     removeToken();
     setLoggedIn(false);
     setUser(null);
-    navigate("/login");
+    navigate("/");
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style={{ background: 'var(--nav-gradient)' }}>
+    <nav className="navbar navbar-expand-md navbar-dark shadow-sm sticky-top">
       <div className="container">
-        {/* 1. BRAND/LOGO (Izquierda) */}
-        <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
-          <img src={clinicLogo} alt="Logo" height="32" />
+        {/* 1. BOTÓN HAMBURGUESA (A la izquierda en móvil) */}
+        <button className="navbar-toggler border-2 border-light order-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span className="navbar-toggler-icon text-light"></span>
+        </button>
+
+        {/* 2. LOGO (Se oculta en móvil según tu petición) */}
+        <Link className="navbar-brand d-none d-lg-flex align-items-center gap-3 order-sm-2" to="/">
+          <img src={clinicLogo} alt="Clinic logo" height="38" />
           <span className="fw-bold tracking-tight">CLINIC<span className="fw-light">MANAGER</span></span>
         </Link>
 
-        <button className="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-          <span className="navbar-toggler-icon"></span>
-        </button>
+        {/* 3. USUARIO Y DROPDOWN (Fuera del collapse, siempre a la derecha) */}
+        <div className="order-md-3 order-2 ms-auto">
+          {loggedIn ? (
+            <div className="dropdown">
+              <a 
+                href="#" 
+                className="nav-link no-underline d-flex align-items-center gap-2 dropdown-toggle px-2" 
+                role="button" 
+                data-bs-toggle="dropdown" 
+                aria-expanded="false"
+              >
+                <span className="d-inline">{user?.username}</span>
+                <div className="rounded-circle border border-2 border-light d-flex align-items-center justify-content-center shadow-sm" style={{ width: '35px', height: '35px' }}>
+                  <i className="bi bi-person text-light fs-5"></i>
+                </div>
+                <i className="bi bi-chevron-down text-light"></i>
+              </a>
 
-        <div className="collapse navbar-collapse" id="navbarNav">
-          {/* 2. LINKS PRINCIPALES (Se mantienen a la izquierda tras el logo) */}
-          <ul className="navbar-nav me-auto mb-2 mb-lg-0">
+              <ul className="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                <li>
+                  <Link className="dropdown-item d-flex align-items-center gap-2 py-2" to="/user">
+                    <i className="bi bi-person-circle text-secondary"></i> Perfil
+                  </Link>
+                </li>
+                <li><hr className="dropdown-divider" /></li>
+                <li>
+                  <button className="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onClick={handleLogout}>
+                    <i className="bi bi-box-arrow-right"></i> Tancar sessió
+                  </button>
+                </li>
+              </ul>
+            </div>
+          ) : (
+            <NavLink to="/login" className="btn btn-palette-primary btn px-3 rounded">
+              Iniciar sessió
+            </NavLink>
+          )}
+        </div>
+
+        {/* 4. MENÚ COLAPSABLE (Links principales) */}
+        <div className="collapse navbar-collapse order-4 order-sm-2" id="navbarNav">
+          <ul className="navbar-nav me-auto align-items-start ms-lg-4">
             <li className="nav-item">
-              <NavLink end to="/" className="nav-link px-3">Inici</NavLink>
+              <NavLink end to="/" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Inici</NavLink>
             </li>
-            
+
             {user?.role === "patient" && (
               <li className="nav-item">
-                <NavLink to="/me" className="nav-link px-3">Les Meves Dades</NavLink>
+                <NavLink to="/me" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Les Meves Dades</NavLink>
               </li>
             )}
 
             {(user?.role === "doctor" || user?.role === "admin") && (
               <li className="nav-item">
-                <NavLink to="/patients" className="nav-link px-3">Gestió Pacients</NavLink>
+                <NavLink to="/patients" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Gestió Pacients</NavLink>
               </li>
             )}
 
             <li className="nav-item">
-              <NavLink to="/about" className="nav-link px-3">Sobre nosaltres</NavLink>
+              <NavLink to="/about" className={({ isActive }) => `nav-link px-3${isActive ? ' active' : ''}`}>Sobre nosaltres</NavLink>
             </li>
           </ul>
-
-          {/* 3. BLOQUE DE USUARIO (Extremo derecho) */}
-          <div className="d-flex align-items-center gap-3 ms-auto">
-            {loggedIn ? (
-              <>
-                <div className="position-relative" ref={dropdownRef}>
-                  <div 
-                    className="d-flex align-items-center gap-2 text-white" 
-                    onClick={() => setShowDropdown(!showDropdown)}
-                    style={{ cursor: 'pointer', userSelect: 'none' }}
-                  >
-                    <span className="small d-none d-sm-inline opacity-90">{user?.username}</span>
-                    <div className="bg-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style={{ width: '35px', height: '35px' }}>
-                      <i className="bi bi-person-fill text-primary fs-5"></i>
-                    </div>
-                  </div>
-
-                  {/* Dropdown Card Refinado */}
-                  {showDropdown && (
-                    <div className="position-absolute end-0 mt-2 bg-white rounded shadow-lg border-0 overflow-hidden" style={{ minWidth: '200px', zIndex: 1100 }}>
-                      <div className="bg-light p-3 border-bottom">
-                        <p className="mb-0 fw-bold text-dark small">{user?.username}</p>
-                        <span className="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill mt-1" style={{ fontSize: '0.65rem' }}>
-                          {user?.role?.toUpperCase()}
-                        </span>
-                      </div>
-                      <Link 
-                        to="/user" 
-                        className="dropdown-item d-flex align-items-center gap-3 py-2 px-3"
-                        onClick={() => setShowDropdown(false)}
-                      >
-                        <i className="bi bi-person-circle text-secondary fs-5"></i>
-                        <span>El meu Perfil</span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                <button 
-                  className="btn btn-outline-light btn-sm px-3 rounded-pill fw-bold border-2" 
-                  onClick={handleLogout}
-                  style={{ fontSize: '0.8rem' }}
-                >
-                  SORTIR
-                </button>
-              </>
-            ) : (
-              <NavLink to="/login" className="btn btn-light btn-sm px-4 fw-bold rounded-pill text-primary shadow-sm">
-                ACCEDIR
-              </NavLink>
-            )}
-          </div>
         </div>
       </div>
     </nav>
