@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import PatientForm from "../../components/PatientForm";
 import PatientList from "../../components/PatientList";
 import FilterInput from "../../components/FilterInput";
+import ConfirmModal from "../../components/ConfirmModal"; // Asegúrate de que la ruta es correcta
 import { authFetcher } from "../../utils/auth";
 import { createPatient, deletePatient as deletePatientApi, listPatients, updatePatient } from "../../utils/patients";
 import type { Patient } from "../../types/patients";
@@ -9,6 +10,10 @@ import type { Patient } from "../../types/patients";
 export default function PatientsCRUD() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+    
+    // ESTADO PARA EL MODAL: Guardamos el objeto paciente completo
+    const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
+
     const [filter, setFilter] = useState("");
     const [visibleCount, setVisibleCount] = useState(10);
     const [loading, setLoading] = useState(true);
@@ -61,46 +66,51 @@ export default function PatientsCRUD() {
                 setEditingPatient(null);
             } else {
                 const created = await createPatient(patientData);
-                setPatients(prev => [created, ...prev]); // Añadir al principio
+                setPatients(prev => [created, ...prev]);
                 setSuccess(`Pacient ${created.name} creat correctament.`);
             }
-            // Importante: El formulario se limpia vía props en PatientForm
         } catch (err: any) {
             setError(err.message || "Error al desar el pacient.");
         } finally {
             setSaving(false);
-            // Limpiar mensaje de éxito tras 3 segundos
             setTimeout(() => setSuccess(null), 3000);
         }
     };
 
-    const deletePatient = async (username: string) => {
-        if (!window.confirm("Vols esborrar aquest pacient?")) return;
+    // 1. Esta función solo abre el modal
+    const openDeleteConfirm = (patient: Patient) => {
+        setPatientToDelete(patient);
+    };
 
+    // 2. Esta función es la que realmente borra tras confirmar
+    const handleConfirmDelete = async () => {
+        if (!patientToDelete) return;
+
+        const { username, name } = patientToDelete;
         setError(null);
         setSuccess(null);
+        
         try {
             await deletePatientApi(username);
             setPatients((prev) => prev.filter((p) => p.username !== username));
             if (editingPatient?.username === username) setEditingPatient(null);
-            setSuccess("Pacient eliminat correctament.");
+            setSuccess(`Pacient ${name} eliminat correctament.`);
         } catch (err: any) {
             setError(err.message || "No s'ha pogut eliminar el pacient.");
+        } finally {
+            setPatientToDelete(null); // Cerramos el modal siempre
         }
     };
 
     const processedPatients = useMemo(() => {
-        // 1. Filtrar
         const query = filter.trim().toLowerCase();
         let result = query
             ? patients.filter(p => [p.name, p.username, p.dni].some(v => v.toLowerCase().includes(query)))
             : [...patients];
 
-        // 2. Ordenar
         return result.sort((a, b) => {
             const valA = (a[sortBy as keyof Patient] || "").toString().toLowerCase();
             const valB = (b[sortBy as keyof Patient] || "").toString().toLowerCase();
-
             if (valA < valB) return isAsc ? -1 : 1;
             if (valA > valB) return isAsc ? 1 : -1;
             return 0;
@@ -109,7 +119,6 @@ export default function PatientsCRUD() {
 
     return (
         <div className="container-lg mt-5 mb-5 px-4">
-            {/* HEADER DE LA SECCIÓN */}
             <div className="row align-items-center mb-5 g-4">
                 <div className="col-12 col-md-8">
                     <div className="d-flex align-items-center gap-3 mb-2">
@@ -118,118 +127,58 @@ export default function PatientsCRUD() {
                         </div>
                         <h1 className="fw-bold m-0" style={{ color: 'var(--text-main)' }}>Gestió de pacients</h1>
                     </div>
-                    <p className="text-secondary mb-0">
-                        Benvingut al panell de control professional. Aquí podeu gestionar les fitxes mèdiques i el registre de pacients.
-                    </p>
-                    <div className="d-flex gap-3 mt-2">
-                        <span className="badge bg-white border fw-normal" style={{ color: 'var(--primary)' }}>
-                            <i className="bi bi-shield-check me-1"></i> Rol: {role}
-                        </span>
-                        <span className="badge bg-white border fw-normal" style={{ color: 'var(--text-secondary)' }}>
-                            <i className="bi bi-info-circle me-1"></i>
-                            {role === "admin" ? "Permisos d'esborrat actius" : "Només lectura d'esborrat"}
-                        </span>
-                    </div>
+                    <p className="text-secondary mb-0">Benvingut al panell de control professional.</p>
                 </div>
                 <div className="col-12 col-md-4 text-md-end">
-                    <button
-                        className="btn btn-white border shadow-sm"
-                        style={{ transition: 'all 0.3s ease' }}
-                        onClick={loadPatients}
-                        disabled={loading}
-                    >
+                    <button className="btn btn-white border shadow-sm" onClick={loadPatients} disabled={loading}>
                         <i className={`bi bi-arrow-clockwise me-2 ${loading ? 'spin' : ''}`} style={{ color: 'var(--primary)' }}></i>
                         Actualitzar dades
                     </button>
                 </div>
             </div>
 
-            {/* SECCIÓN FORMULARIO CON ALERTAS INTEGRADAS */}
             <div className="card mb-5 border-0 shadow-sm overflow-hidden" style={{ borderRadius: '12px' }}>
-                <div className={`card-header border-0 py-3 text-white`}
-                    style={{ background: editingPatient ? 'var(--nav-gradient)' : 'var(--primary)' }}>
+                <div className="card-header border-0 py-3 text-white" style={{ background: editingPatient ? 'var(--nav-gradient)' : 'var(--primary)' }}>
                     <h5 className="mb-0 fw-bold">
                         <i className={`bi ${editingPatient ? 'bi-pencil-square' : 'bi-person-plus'} me-2`}></i>
                         {editingPatient ? `Editant dades de: ${editingPatient.name}` : "Registrar nou pacient"}
                     </h5>
                 </div>
-
                 <div className="card-body p-4 bg-white">
-                    {/* MENSAJES DE FEEDBACK DENTRO DE LA CARD */}
-                    {error && (
-                        <div className="alert alert-danger border-0 shadow-sm mb-4 fade show d-flex align-items-center">
-                            <i className="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
-                            <div>{error}</div>
-                        </div>
-                    )}
-                    {success && (
-                        <div className="alert border-0 shadow-sm mb-4 fade show text-white d-flex align-items-center"
-                            style={{ backgroundColor: 'var(--accent)' }}>
-                            <i className="bi bi-check-circle-fill me-2 fs-5"></i>
-                            <div>{success}</div>
-                        </div>
-                    )}
-
-                    <PatientForm
-                        onSave={savePatient}
-                        editingPatient={editingPatient}
-                        onCancel={() => setEditingPatient(null)}
-                        saving={saving}
-                    />
+                    {error && <div className="alert alert-danger border-0 shadow-sm mb-4 fade show">{error}</div>}
+                    {success && <div className="alert border-0 shadow-sm mb-4 fade show text-white" style={{ backgroundColor: 'var(--accent)' }}>{success}</div>}
+                    <PatientForm onSave={savePatient} editingPatient={editingPatient} onCancel={() => setEditingPatient(null)} saving={saving} />
                 </div>
             </div>
 
-            <hr className="my-5 opacity-10" />
-
-            {/* SECCIÓN LISTADO */}
-            <div className="d-flex align-items-center justify-content-between mb-2">
-                <h4 className="fw-bold m-0" style={{ color: 'var(--text-main)' }}>Directori de pacients</h4>
-                <span className="badge rounded-pill" style={{ backgroundColor: 'var(--accent)', color: 'var(--text-main)' }}>
-                    {processedPatients.length} pacients trobats
-                </span>
-            </div>
-
-            <FilterInput
-                filterValue={filter}
-                onFilterChange={setFilter}
-                sortValue={sortBy}
-                onSortChange={setSortBy}
-                isAsc={isAsc}
-                onToggleDir={() => setIsAsc(!isAsc)}
-            />
+            <FilterInput filterValue={filter} onFilterChange={setFilter} sortValue={sortBy} onSortChange={setSortBy} isAsc={isAsc} onToggleDir={() => setIsAsc(!isAsc)} />
 
             {loading ? (
-                <div className="text-center py-5 my-5">
-                    <div className="spinner-grow" style={{ width: '3rem', height: '3rem', color: 'var(--primary)' }} role="status"></div>
-                    <p className="text-secondary mt-3 fw-medium">Sincronitzant dades mèdiques...</p>
-                </div>
+                <div className="text-center py-5 my-5"><div className="spinner-grow" style={{ color: 'var(--primary)' }}></div></div>
             ) : (
-                <>
-                    <div className="mt-4">
-                        <PatientList
-                            patients={processedPatients.slice(0, visibleCount)}
-                            onEdit={setEditingPatient}
-                            onDelete={deletePatient}
-                            canDelete={role === "admin"}
-                        />
-                    </div>
-
-                    {visibleCount < processedPatients.length && (
-                        <div className="text-center mt-5">
-                            <button
-                                className="btn btn-palette-primary px-5 py-2 rounded-pill shadow-sm"
-                                onClick={() => setVisibleCount((v) => v + 12)}
-                            >
-                                Veure més pacients
-                                <i className="bi bi-chevron-down ms-2"></i>
-                            </button>
-                            <p className="small mt-2" style={{ color: 'var(--text-secondary)' }}>
-                                Mostrant {Math.min(visibleCount, processedPatients.length)} de {processedPatients.length}
-                            </p>
-                        </div>
-                    )}
-                </>
+                <div className="mt-4">
+                    <PatientList
+                        patients={processedPatients.slice(0, visibleCount)}
+                        onEdit={setEditingPatient}
+                        onDelete={openDeleteConfirm} // Ahora le pasamos el paciente
+                        canDelete={role === "admin"}
+                    />
+                </div>
             )}
+
+            {/* IMPLEMENTACIÓN DEL MODAL EXTERNO */}
+            <ConfirmModal
+                isOpen={!!patientToDelete}
+                title="Confirmar eliminació"
+                message={
+                    <>
+                        Estàs segur que vols esborrar el pacient <strong>{patientToDelete?.name}</strong>? 
+                        Aquesta acció no es pot desfer.
+                    </>
+                }
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setPatientToDelete(null)}
+            />
         </div>
     );
 }
