@@ -162,9 +162,9 @@ export default function PatientInfo() {
 
 
     return (
-        <div className="container mt-5 mb-5">
+        <div className="container-lg mt-5 mb-5">
             <div className="row justify-content-center">
-                <div className="col-md-8 col-lg-6">
+                <div className="col-12 col-md-10 col-lg-9 col-xl-8">
                     <div className="card shadow-md border-0" style={{ borderRadius: '15px', overflow: 'hidden' }}>
 
                         <div className="card-header py-4 text-center text-white" style={{ background: 'var(--nav-gradient)' }}>
@@ -183,61 +183,63 @@ export default function PatientInfo() {
                             )}
 
                             <form onSubmit={handleSubmit}>
-                                {/* Nom Complet */}
-                                <div className="mb-3">
-                                    <label className="form-label fw-bold text-secondary small">
-                                        NOM COMPLET <span className="text-danger">*</span>
-                                    </label>
-                                    <div className="input-group">
-                                        <span className="input-group-text bg-light border-end-0"><i className="bi bi-person"></i></span>
-                                        <input type="text" name="name" className="form-control border-start-0" value={formData?.name || ""} onChange={handleChange} required />
+                                <div className="row g-3">
+                                    {/* Nom Complet */}
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label fw-bold text-secondary small">
+                                            NOM COMPLET <span className="text-danger">*</span>
+                                        </label>
+                                        <div className="input-group">
+                                            <span className="input-group-text bg-light border-end-0"><i className="bi bi-person"></i></span>
+                                            <input type="text" name="name" className="form-control border-start-0" value={formData?.name || ""} onChange={handleChange} required />
+                                        </div>
                                     </div>
-                                </div>
 
-                                {/* Data de Naixement */}
-                                <div className="mb-3">
-                                    <label className="form-label fw-bold text-secondary small">
-                                        DATA DE NAIXEMENT <span className="text-danger">*</span>
-                                    </label>
-                                    <div className="input-group">
-                                        <span className="input-group-text bg-light border-end-0"><i className="bi bi-calendar3"></i></span>
-                                        <input type="date" name="birthdate" className="form-control border-start-0" value={formData?.birthdate || ""} onChange={handleChange} required />
+                                    {/* Data de Naixement */}
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label fw-bold text-secondary small">
+                                            DATA DE NAIXEMENT <span className="text-danger">*</span>
+                                        </label>
+                                        <div className="input-group">
+                                            <span className="input-group-text bg-light border-end-0"><i className="bi bi-calendar3"></i></span>
+                                            <input type="date" name="birthdate" className="form-control border-start-0" value={formData?.birthdate || ""} onChange={handleChange} required />
+                                        </div>
                                     </div>
-                                </div>
 
-                                {/* DNI */}
-                                <div className="mb-3">
-                                    <label className="form-label fw-bold text-secondary small">
-                                        DNI <span className="text-danger">*</span>
-                                    </label>
-                                    <div className="input-group">
-                                        <span className="input-group-text bg-light border-end-0"><i className="bi bi-credit-card"></i></span>
-                                        <input type="text" name="dni" className="form-control border-start-0" value={formData?.dni || ""} onChange={handleChange} />
+                                    {/* DNI */}
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label fw-bold text-secondary small">
+                                            DNI <span className="text-danger">*</span>
+                                        </label>
+                                        <div className="input-group">
+                                            <span className="input-group-text bg-light border-end-0"><i className="bi bi-credit-card"></i></span>
+                                            <input type="text" name="dni" className="form-control border-start-0" value={formData?.dni || ""} onChange={handleChange} />
+                                        </div>
                                     </div>
-                                </div>
 
-                                {/* Correu Electrònic */}
-                                <div className="mb-3">
-                                    <label className="form-label fw-bold text-secondary small">
-                                        CORREU ELECTRÒNIC <span className="text-danger">*</span>
-                                    </label>
-                                    <div className="input-group">
-                                        <span className="input-group-text bg-light border-end-0"><i className="bi bi-envelope"></i></span>
-                                        <input type="email" name="email" className="form-control border-start-0" value={formData?.email || ""} onChange={handleChange} />
+                                    {/* Telèfon */}
+                                    <div className="col-12 col-md-6">
+                                        <label className="form-label fw-bold text-secondary small">TELÈFON</label>
+                                        <div className="input-group">
+                                            <span className="input-group-text bg-light border-end-0"><i className="bi bi-telephone"></i></span>
+                                            <input type="tel" name="phone" className="form-control border-start-0" value={formData?.phone || ""} onChange={handleChange} />
+                                        </div>
                                     </div>
-                                </div>
 
-                                {/* Telèfon */}
-                                <div className="mb-4">
-                                    <label className="form-label fw-bold text-secondary small">TELÈFON</label>
-                                    <div className="input-group">
-                                        <span className="input-group-text bg-light border-end-0"><i className="bi bi-telephone"></i></span>
-                                        <input type="tel" name="phone" className="form-control border-start-0" value={formData?.phone || ""} onChange={handleChange} />
+                                    {/* Correu Electrònic */}
+                                    <div className="col-12">
+                                        <label className="form-label fw-bold text-secondary small">
+                                            CORREU ELECTRÒNIC <span className="text-danger">*</span>
+                                        </label>
+                                        <div className="input-group">
+                                            <span className="input-group-text bg-light border-end-0"><i className="bi bi-envelope"></i></span>
+                                            <input type="email" name="email" className="form-control border-start-0" value={formData?.email || ""} onChange={handleChange} />
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* Nota de camps obligatoris */}
-                                <div className="mb-3">
+                                <div className="mb-3 mt-3">
                                     <p className="text-muted small italic">
                                         <span className="text-danger">*</span> Camps obligatoris
                                     </p>
