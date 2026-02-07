@@ -1,153 +1,98 @@
-# Python - Vite
+# 🏥 Clinic Manager
 
-This project corresponds to the activity: https://xtec.dev/python/vite/
+Aplicació integral de gestió hospitalària que combina un front-end reactiu amb un back-end d'alt rendiment. El projecte implementa un cicle complet de dades (CRUD), autenticació segura i una interfície optimitzada per a entorns clínics.
 
-### TODO run app directly
+[🚀 Live Demo](https://your-link.pages.dev)
 
-A Docker image of the application is available on GitLab:
-https://gitlab.com/xtec/python/vite/container_registry
+## 🧰 Tech Stack
 
-You can run the app directly with Docker:
+- **Frontend:** React 18 + Vite + TypeScript + Bootstrap 5
+- **Backend:** Python 3.13 + FastAPI + JWT Auth
+- **Database:** PostgreSQL 18 (Dockerized)
+- **Runtime**: Deno / UV (Astral)
 
-```sh
-docker run --rm -p 80:80 registry.gitlab.com/xtec/python/vite
+## 🧭 Project Structure
+
+```
+.
+├── client/                 # Front-end (React + Vite)
+│   ├── src/
+│       ├── components/     # Components modulars (Modals, Forms, Lists)
+│       ├── layout/         # Estructures comunes i Navegació
+│       ├── pages/          # Vistes completes de l'aplicació
+│       │   └── protected/  # Rutes sota control d'accés (Auth)
+│       ├── types/          # Definicions de TypeScript (Interfaces)
+│       ├── utils/          # Lògica d'autenticació i fetchers API
+│       └── styles/         # CSS Personalitzat i variables globals
+│ 
+├── server/                 # Back-end (FastAPI)
+│   ├── api.py                  # Definició de rutes i controladors
+│   ├── db.py                   # Configuració base de dades / Connexió
+│   ├── model.py                # Models de dades de la DB
+│   ├── storage.py              # Capa d'accés a dades
+│   └── users.py                # Lògica de seguretat i xifrat de contrasenyes
+│
+└── docker-compose.yml      # Gestió de contenidors
 ```
 
-## Develop
+## 🚀 Getting Started
 
-El repte és arrencar aquest projecte, que connecta el front-end de React (vite) amb el back-end (Python, FastAPI, PostgreSQL):
+### 1. Preparació de l'entorn (Windows)
+Aquest projecte està dissenyat per executar-se en un entorn Linux. Si utilitzes Windows, és **imprescindible** utilitzar **WSL (Windows Subsystem for Linux)** per garantir la compatibilitat amb Python i Docker:
 
-### 1. Pots clonar-lo al teu repositori.
+1. Obre VS Code al directori del projecte.
+2. Prem `F1`, escriu `WSL: Connect to WSL` i selecciona la teva distribució.
+3. Assegura't que la terminal integrada de VS Code mostri el prompt de Linux (ex: `user@ubuntu`).
 
-```sh
-git clone https://gitlab.com/xtec/python/vite/
-```
+### 2. Infraestructura de Dades (Docker)
+L'aplicació requereix una base de dades PostgreSQL activa. Utilitzarem Docker per aixecar-la ràpidament:
 
-Obre el projecte amb VSCODE:
+* **Aixecar el contenidor:**
+    ```sh
+    docker run -d --name postgres --restart=always -p 5432:5432 \
+      -e POSTGRES_PASSWORD=password -e POSTGRES_USER=postgres postgres:18
+    ```
 
-```sh
-code .
-```
+* **Crear la base de dades:**
+    Executa aquesta comanda per inicialitzar la base de dades requerida per la configuració del servidor:
+    ```sh
+    docker exec -it postgres psql -U postgres -c "CREATE DATABASE clinic;"
+    ```
 
-### 2. Arrenca el projecte amb wsl des de VSCode
+### 3. Execució del Servidor (Backend)
+El backend està construït amb FastAPI i utilitza `uv` per a la gestió eficient de paquets Python.
 
-https://xtec.dev/windows/wsl
+1. **Instal·la el gestor `uv`:**
+   ```sh
+   curl -LsSf [https://astral.sh/uv/install.sh](https://astral.sh/uv/install.sh) | sh
+    ```
+2. **Arrenca el servidor amb Deno:**
+    ```sh
+    deno task server
+    ```
 
->< WSL UBUNTU
+### 4. Execució del Client (Frontend)
+El frontend és una SPA (Single Page Application) feta amb React i Vite.
+1. **Instal·la les dependències:**
+    ```sh
+    deno install --allow-scripts=npm:@swc/core
+    ```
+2. **Inicia el servidor de desenvolupament:**
+    ```sh
+    deno task client
+    ```
 
-### 3. Instal·lar Docker dins d'wsl si no el teniu.
+## ✨ Features
 
-```sh
-curl -L sh.xtec.dev/docker.sh | sh
-```
+- **Gestió de Pacients:** CRUD complet amb validació de dades en temps real.
+- **Filtrat Intel·ligent:** Cerca dinàmica i ordenació avançada (per cognoms, DNI, etc.).
+- **Seguretat:** Sistema de Login amb JWT i persistència d'estat.
+- **Interfície Responsive:** Disseny adaptatiu per a dispositius mòbils i escriptoris.
 
-Font (no cal)
-    https://onthedock.github.io/post/170410-docker-engine_vs_docker.io/
+## 👤 Autoria
 
-Recomanem extensió Docker per VSCode. 
+Projecte desenvolupat com a entrega acadèmica. Documentació i manteniment a càrrec de l’alumne/a responsable del repositori.
 
-https://gitlab.com/xtec/python/vite/-/blob/main/README.md?ref_type=heads
-
----
-
-### 4. Usar docker per a tenir una BBDD en PostgreSQL
-
-```sh
-docker run -d --name postgres --restart=always -p 5432:5432 -e POSTGRES_PASSWORD=password -e POSTGRES_USER=postgres postgres:18
-```
-
-Observació! Si ja teniu un contenidor que es diu postgres, renombreu-lo a postgres2 o pareu-lo i esborreu-lo.
-
-Caldrà reiniciar Code i wsl.
-
-
-Hauriem de provar la base de dades, tal i com vau veure:
-    https://xtec.dev/data/postgres/basic
-    
-Als fitxers .env i a .gitlab.ci hi ha el nom i les credencials de la base de dades:
-
-  POSTGRES_DB: clinic_db
-
-#### Crea la base de dades
-
-Recordeu que per accedir a Postgres heu d'entrar dins del contenidor:
-    
-```sh
-docker exec -it postgres bash
-psql -U postgres
-```
-
-Dins de Postgres ja pots crear la base de dades:
-
-```sql
-CREATE DATABASE clinic_db;
-```
-
-Sortiu de Postgresql i del contenidor.
-
----
-
-### 5. Instal·lar deno
-
-- https://docs.deno.com/runtime/getting_started/installation/
-
-```sh
-   sudo apt update
-   sudo apt install unzip -y
-   curl -fsSL https://deno.land/install.sh | sh
-```
-
-   Caldrà reiniciar Code i wsl
-
-Si trobem passos adicionals necessaris ho actualitzarem al readme.md
-
----
-
-### 6. Executar deno per muntar el server (Python)
-
-Primer, instal·la uv:
-
-```sh
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-Ara si, arrenca el server:
-
-```sh
-deno task server
-```
-
-I prova la API creada al navegador:
-
-- http://localhost:8080/docs
-
----
-
-### 7. Client
-
-Install client dependencies:
-    
-```sh
-deno install --allow-scripts=npm:@swc/core
-```
-
-Start the Vite development server:
-
-```sh 
- deno task client
-```
-
-## TODO - Docker image
-
-You can build a Docker image named app:
-
-```sh
-docker build --tag app .
-docker run -p 80:80 app
-```
-
-You can also start a shell inside the container for debugging:
-
-```sh
-$ docker run --rm -it app /bin/sh
-```
+- Desenvolupador: Alba Muñoz
+- Institució: Institut Provençaca - CFGS Desenvolupament d'Aplicacions Web amb Perfil Bioinformàtic
+- Data de creació: 2026-02-07
