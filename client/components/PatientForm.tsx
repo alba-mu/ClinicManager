@@ -3,129 +3,203 @@ import type { Patient } from "../types/patients";
 import { validatePatientData } from "../utils/patients";
 
 interface Props {
-  onSave: (patient: Patient) => void;
-  editingPatient: Patient | null;
-  onCancel: () => void;
-  saving?: boolean;
+    onSave: (patient: Patient) => void;
+    editingPatient: Patient | null;
+    onCancel: () => void;
+    saving?: boolean;
 }
 
 const emptyForm: Patient = {
-  username: "",
-  name: "",
-  birthdate: "",
-  dni: "",
-  email: "",
-  phone: "",
+    username: "",
+    name: "",
+    birthdate: "",
+    dni: "",
+    email: "",
+    phone: "",
 };
 
 export default function PatientForm({ onSave, editingPatient, onCancel, saving }: Props) {
-  const [form, setForm] = useState<Patient>(emptyForm);
+    const [form, setForm] = useState<Patient>(emptyForm);
+    const [localError, setLocalError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setForm(editingPatient || emptyForm);
-  }, [editingPatient]);
+    useEffect(() => {
+        setForm(editingPatient || emptyForm);
+        setLocalError(null); // Limpiar errores al cambiar de paciente
+    }, [editingPatient]);
 
-  
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+        if (localError) setLocalError(null); // Limpiar error mientras el usuario corrige
+    };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-        const validated = validatePatientData(form);
-        onSave(validated); // Enviamos los datos ya limpios al componente padre
-    } catch (err: any) {
-        alert(err.message); // O usa un estado de error local
-    }
-};
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            const validated = validatePatientData(form);
+            onSave(validated);
+        } catch (err: any) {
+            setLocalError(err.message);
+        }
+    };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+    return (
+        <form onSubmit={handleSubmit} className="row g-3">
+            {/* Mensaje de Error Local */}
+            {localError && (
+                <div className="col-12">
+                    <div className="alert alert-danger d-flex align-items-center py-2 shadow-sm border-0 mb-0">
+                        <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                        <small>{localError}</small>
+                    </div>
+                </div>
+            )}
 
-  return (
-    <form onSubmit={handleSubmit} className="row g-3">
-      <div className="col-12 col-md-4">
-        <label className="form-label fw-bold text-secondary small">USUARI</label>
-        <input
-          className="form-control"
-          name="username"
-          placeholder="Nom d'usuari"
-          value={form.username}
-          onChange={handleChange}
-          disabled={!!editingPatient}
-          required
-        />
-      </div>
+            {/* USUARI */}
+            <div className="col-12 col-md-4">
+                <label className="form-label fw-bold text-secondary small text-uppercase">
+                    Usuari <span className="text-danger">*</span>
+                </label>
+                <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 text-muted">
+                        <i className="bi bi-person-badge"></i>
+                    </span>
+                    <input
+                        className="form-control border-start-0 ps-0"
+                        name="username"
+                        placeholder="jdoe88"
+                        value={form.username}
+                        onChange={handleChange}
+                        disabled={!!editingPatient}
+                        required
+                    />
+                </div>
+            </div>
 
-      <div className="col-12 col-md-4">
-        <label className="form-label fw-bold text-secondary small">NOM COMPLET</label>
-        <input
-          className="form-control"
-          name="name"
-          placeholder="Nom i cognoms"
-          value={form.name}
-          onChange={handleChange}
-          required
-        />
-      </div>
+            {/* NOM COMPLET */}
+            <div className="col-12 col-md-4">
+                <label className="form-label fw-bold text-secondary small text-uppercase">
+                    Nom Complet <span className="text-danger">*</span>
+                </label>
+                <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 text-muted">
+                        <i className="bi bi-person"></i>
+                    </span>
+                    <input
+                        className="form-control border-start-0 ps-0"
+                        name="name"
+                        placeholder="Nom i cognoms"
+                        value={form.name}
+                        onChange={handleChange}
+                        required
+                    />
+                </div>
+            </div>
 
-      <div className="col-12 col-md-4">
-        <label className="form-label fw-bold text-secondary small">DATA DE NAIXEMENT</label>
-        <input
-          className="form-control"
-          type="date"
-          name="birthdate"
-          value={form.birthdate}
-          onChange={handleChange}
-          required
-        />
-      </div>
+            {/* DATA NAIXEMENT */}
+            <div className="col-12 col-md-4">
+                <label className="form-label fw-bold text-secondary small text-uppercase">
+                    Data Naixement <span className="text-danger">*</span>
+                </label>
+                <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 text-muted">
+                        <i className="bi bi-calendar-event"></i>
+                    </span>
+                    <input
+                        className="form-control border-start-0 ps-0"
+                        type="date"
+                        name="birthdate"
+                        value={form.birthdate}
+                        onChange={handleChange}
+                        required
+                    />
+                </div>
+            </div>
 
-      <div className="col-12 col-md-4">
-        <label className="form-label fw-bold text-secondary small">DNI</label>
-        <input
-          className="form-control"
-          name="dni"
-          placeholder="DNI"
-          value={form.dni}
-          onChange={handleChange}
-          required
-        />
-      </div>
+            {/* DNI */}
+            <div className="col-12 col-md-4">
+                <label className="form-label fw-bold text-secondary small text-uppercase">
+                    DNI <span className="text-danger">*</span>
+                </label>
+                <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 text-muted">
+                        <i className="bi bi-card-text"></i>
+                    </span>
+                    <input
+                        className="form-control border-start-0 ps-0"
+                        name="dni"
+                        placeholder="12345678X"
+                        value={form.dni}
+                        onChange={handleChange}
+                        required
+                    />
+                </div>
+            </div>
 
-      <div className="col-12 col-md-4">
-        <label className="form-label fw-bold text-secondary small">TELÈFON</label>
-        <input
-          className="form-control"
-          name="phone"
-          placeholder="Telèfon"
-          value={form.phone || ""}
-          onChange={handleChange}
-        />
-      </div>
+            {/* TELÈFON */}
+            <div className="col-12 col-md-4">
+                <label className="form-label fw-bold text-secondary small text-uppercase">Telèfon</label>
+                <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 text-muted">
+                        <i className="bi bi-telephone"></i>
+                    </span>
+                    <input
+                        className="form-control border-start-0 ps-0"
+                        name="phone"
+                        placeholder="+34600112233"
+                        value={form.phone || ""}
+                        onChange={handleChange}
+                    />
+                </div>
+            </div>
 
-      <div className="col-12 col-md-4">
-        <label className="form-label fw-bold text-secondary small">CORREU ELECTRÒNIC</label>
-        <input
-          className="form-control"
-          type="email"
-          name="email"
-          placeholder="Correu electrònic"
-          value={form.email || ""}
-          onChange={handleChange}
-        />
-      </div>
+            {/* EMAIL */}
+            <div className="col-12 col-md-4">
+                <label className="form-label fw-bold text-secondary small text-uppercase">Correu Electrònic</label>
+                <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 text-muted">
+                        <i className="bi bi-envelope"></i>
+                    </span>
+                    <input
+                        className="form-control border-start-0 ps-0"
+                        type="email"
+                        name="email"
+                        placeholder="exemple@clinic.com"
+                        value={form.email || ""}
+                        onChange={handleChange}
+                    />
+                </div>
+            </div>
 
-      
+            <div className="col-12">
+                <p className="text-muted small">
+                    <span className="text-danger fw-bold">*</span> Els camps marcats són obligatoris.
+                </p>
+            </div>
 
-      <div className="col-12 d-flex gap-2">
-        <button type="submit" className="btn btn-palette-primary px-4" disabled={saving}>
-          {saving ? 'Desant...' : (editingPatient ? "Actualitzar" : "Registrar Pacient")}
-        </button>
-        <button type="button" className="btn btn-light border" onClick={() => { setForm(emptyForm); onCancel(); }}>
-          Netejar
-        </button>
-      </div>
-    </form>
-  );
+            <div className="col-12 d-flex gap-2 mt-0">
+                <button type="submit" className="btn btn-palette-primary px-4 shadow-sm" disabled={saving}>
+                    {saving ? (
+                        <>
+                            <span className="spinner-border spinner-border-sm me-2"></span>
+                            Desant...
+                        </>
+                    ) : (
+                        <>
+                            <i className={`bi ${editingPatient ? 'bi-check-lg' : 'bi-plus-lg'} me-2`}></i>
+                            {editingPatient ? "Actualitzar Pacient" : "Registrar Pacient"}
+                        </>
+                    )}
+                </button>
+                <button
+                    type="button"
+                    className="btn btn-outline-secondary px-4"
+                    onClick={() => { setForm(emptyForm); onCancel(); }}
+                    disabled={saving}
+                >
+                    {editingPatient ? "Cancel·lar" : "Netejar"}
+                </button>
+            </div>
+        </form>
+    );
 }

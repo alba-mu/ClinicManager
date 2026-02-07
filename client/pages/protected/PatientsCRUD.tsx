@@ -16,6 +16,8 @@ export default function PatientsCRUD() {
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
     const [role, setRole] = useState<string | null>(null);
+    const [sortBy, setSortBy] = useState("name");
+    const [isAsc, setIsAsc] = useState(true);
 
     const loadPatients = async () => {
         setLoading(true);
@@ -47,16 +49,6 @@ export default function PatientsCRUD() {
     useEffect(() => {
         setVisibleCount(10);
     }, [filter]);
-
-    const filteredPatients = useMemo(() => {
-        const query = filter.trim().toLowerCase();
-        if (!query) return patients;
-        return patients.filter((p) =>
-            [p.name, p.username, p.dni, p.email ?? ""].some((value) =>
-                value.toLowerCase().includes(query)
-            )
-        );
-    }, [patients, filter]);
 
     const savePatient = async (patientData: Patient) => {
         setSaving(true);
@@ -97,60 +89,143 @@ export default function PatientsCRUD() {
         }
     };
 
+    const processedPatients = useMemo(() => {
+        // 1. Filtrar
+        const query = filter.trim().toLowerCase();
+        let result = query
+            ? patients.filter(p => [p.name, p.username, p.dni].some(v => v.toLowerCase().includes(query)))
+            : [...patients];
+
+        // 2. Ordenar
+        return result.sort((a, b) => {
+            const valA = (a[sortBy as keyof Patient] || "").toString().toLowerCase();
+            const valB = (b[sortBy as keyof Patient] || "").toString().toLowerCase();
+
+            if (valA < valB) return isAsc ? -1 : 1;
+            if (valA > valB) return isAsc ? 1 : -1;
+            return 0;
+        });
+    }, [patients, filter, sortBy, isAsc]);
+
     return (
-        <div className="container-lg mt-5 mb-5">
-            <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
-                <div>
-                    <h1 className="fw-bold mb-1">Gestió de pacients</h1>
+        <div className="container-lg mt-5 mb-5 px-4">
+            {/* HEADER DE LA SECCIÓN */}
+            <div className="row align-items-center mb-5 g-4">
+                <div className="col-12 col-md-8">
+                    <div className="d-flex align-items-center gap-3 mb-2">
+                        <div className="p-2 rounded-3" style={{ backgroundColor: 'var(--accent)', opacity: 0.8 }}>
+                            <i className="bi bi-people-fill text-white fs-3"></i>
+                        </div>
+                        <h1 className="fw-bold m-0" style={{ color: 'var(--text-main)' }}>Gestió de pacients</h1>
+                    </div>
                     <p className="text-secondary mb-0">
-                        CRUD complet per a professionals. Només doctors i administradors.
+                        Benvingut al panell de control professional. Aquí podeu gestionar les fitxes mèdiques i el registre de pacients.
                     </p>
+                    <div className="d-flex gap-3 mt-2">
+                        <span className="badge bg-white border fw-normal" style={{ color: 'var(--primary)' }}>
+                            <i className="bi bi-shield-check me-1"></i> Rol: {role}
+                        </span>
+                        <span className="badge bg-white border fw-normal" style={{ color: 'var(--text-secondary)' }}>
+                            <i className="bi bi-info-circle me-1"></i>
+                            {role === "admin" ? "Permisos d'esborrat actius" : "Només lectura d'esborrat"}
+                        </span>
+                    </div>
                 </div>
-                <button className="btn btn-outline-secondary" onClick={loadPatients} disabled={loading}>
-                    <i className="bi bi-arrow-clockwise me-2"></i>
-                    Actualitzar llista
-                </button>
+                <div className="col-12 col-md-4 text-md-end">
+                    <button
+                        className="btn btn-white border shadow-sm"
+                        style={{ transition: 'all 0.3s ease' }}
+                        onClick={loadPatients}
+                        disabled={loading}
+                    >
+                        <i className={`bi bi-arrow-clockwise me-2 ${loading ? 'spin' : ''}`} style={{ color: 'var(--primary)' }}></i>
+                        Actualitzar dades
+                    </button>
+                </div>
             </div>
 
-            {error && <div className="alert alert-danger shadow-sm">{error}</div>}
-            {success && <div className="alert alert-success shadow-sm">{success}</div>}
+            {/* SECCIÓN FORMULARIO CON ALERTAS INTEGRADAS */}
+            <div className="card mb-5 border-0 shadow-sm overflow-hidden" style={{ borderRadius: '12px' }}>
+                <div className={`card-header border-0 py-3 text-white`}
+                    style={{ background: editingPatient ? 'var(--nav-gradient)' : 'var(--primary)' }}>
+                    <h5 className="mb-0 fw-bold">
+                        <i className={`bi ${editingPatient ? 'bi-pencil-square' : 'bi-person-plus'} me-2`}></i>
+                        {editingPatient ? `Editant dades de: ${editingPatient.name}` : "Registrar nou pacient"}
+                    </h5>
+                </div>
 
-            <div className="card p-4 mb-4 shadow-sm border-0">
-                <h4 className="fw-bold mb-3">
-                    {editingPatient ? "Editar pacient" : "Crear pacient"}
-                </h4>
-                <PatientForm
-                    onSave={savePatient}
-                    editingPatient={editingPatient}
-                    onCancel={() => setEditingPatient(null)}
-                    saving={saving}
-                />
+                <div className="card-body p-4 bg-white">
+                    {/* MENSAJES DE FEEDBACK DENTRO DE LA CARD */}
+                    {error && (
+                        <div className="alert alert-danger border-0 shadow-sm mb-4 fade show d-flex align-items-center">
+                            <i className="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+                            <div>{error}</div>
+                        </div>
+                    )}
+                    {success && (
+                        <div className="alert border-0 shadow-sm mb-4 fade show text-white d-flex align-items-center"
+                            style={{ backgroundColor: 'var(--accent)' }}>
+                            <i className="bi bi-check-circle-fill me-2 fs-5"></i>
+                            <div>{success}</div>
+                        </div>
+                    )}
+
+                    <PatientForm
+                        onSave={savePatient}
+                        editingPatient={editingPatient}
+                        onCancel={() => setEditingPatient(null)}
+                        saving={saving}
+                    />
+                </div>
             </div>
 
-            <FilterInput value={filter} onChange={setFilter} />
+            <hr className="my-5 opacity-10" />
+
+            {/* SECCIÓN LISTADO */}
+            <div className="d-flex align-items-center justify-content-between mb-2">
+                <h4 className="fw-bold m-0" style={{ color: 'var(--text-main)' }}>Directori de pacients</h4>
+                <span className="badge rounded-pill" style={{ backgroundColor: 'var(--accent)', color: 'var(--text-main)' }}>
+                    {processedPatients.length} pacients trobats
+                </span>
+            </div>
+
+            <FilterInput
+                filterValue={filter}
+                onFilterChange={setFilter}
+                sortValue={sortBy}
+                onSortChange={setSortBy}
+                isAsc={isAsc}
+                onToggleDir={() => setIsAsc(!isAsc)}
+            />
 
             {loading ? (
-                <div className="text-center py-5">
-                    <div className="spinner-border text-primary" role="status"></div>
-                    <p className="text-secondary mt-2">Carregant pacients...</p>
+                <div className="text-center py-5 my-5">
+                    <div className="spinner-grow" style={{ width: '3rem', height: '3rem', color: 'var(--primary)' }} role="status"></div>
+                    <p className="text-secondary mt-3 fw-medium">Sincronitzant dades mèdiques...</p>
                 </div>
             ) : (
                 <>
-                    <PatientList
-                        patients={filteredPatients.slice(0, visibleCount)}
-                        onEdit={setEditingPatient}
-                        onDelete={deletePatient}
-                        canDelete={role === "admin"}
-                    />
+                    <div className="mt-4">
+                        <PatientList
+                            patients={processedPatients.slice(0, visibleCount)}
+                            onEdit={setEditingPatient}
+                            onDelete={deletePatient}
+                            canDelete={role === "admin"}
+                        />
+                    </div>
 
-                    {visibleCount < filteredPatients.length && (
-                        <div className="text-center mt-4">
+                    {visibleCount < processedPatients.length && (
+                        <div className="text-center mt-5">
                             <button
-                                className="btn btn-palette-primary"
-                                onClick={() => setVisibleCount((v) => v + 10)}
+                                className="btn btn-palette-primary px-5 py-2 rounded-pill shadow-sm"
+                                onClick={() => setVisibleCount((v) => v + 12)}
                             >
-                                Carregar més
+                                Veure més pacients
+                                <i className="bi bi-chevron-down ms-2"></i>
                             </button>
+                            <p className="small mt-2" style={{ color: 'var(--text-secondary)' }}>
+                                Mostrant {Math.min(visibleCount, processedPatients.length)} de {processedPatients.length}
+                            </p>
                         </div>
                     )}
                 </>

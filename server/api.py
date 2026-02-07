@@ -198,19 +198,6 @@ async def create_patient(
     patient: PatientCreate = Body(...),
     db_pool: asyncpg.Pool = Depends(get_postgres),
 ) -> Patient:
-    """
-    Create a new patient record.
-
-    Args:
-        patient (PatientCreate): Patient data to insert.
-        db_pool (asyncpg.Pool): Database connection pool.
-
-    Raises:
-        HTTPException: If username already exists or database error occurs.
-
-    Returns:
-        Patient: Created patient record.
-    """
     query = """
         INSERT INTO patients (username, name, birthDate, dni, email, phone)
         VALUES ($1, $2, $3, $4, $5, $6)
@@ -218,18 +205,38 @@ async def create_patient(
     """
     try:
         async with db_pool.acquire() as conn:
-            row = await conn.fetchrow(query, patient.username, patient.name, patient.birthDate, patient.dni, patient.email, patient.phone)
+            row = await conn.fetchrow(
+                query, 
+                patient.username, 
+                patient.name, 
+                patient.birthDate, 
+                patient.dni, 
+                patient.email, 
+                patient.phone
+            )
 
         if not row:
             raise HTTPException(status_code=500, detail="Failed to create patient")
 
         return Patient(**row)
 
-    except UniqueViolationError:
-        raise HTTPException(status_code=400, detail="Username already exists")
+    except UniqueViolationError as e:
+        detail_msg = str(e.detail).lower()
+        
+        if "username" in detail_msg:
+            message = "Aquest nom d'usuari ja està registrat."
+        elif "dni" in detail_msg:
+            message = "Aquest DNI ja està registrat en un altre pacient."
+        elif "email" in detail_msg:
+            message = "Aquest correu electrònic ja està en ús."
+        else:
+            message = "Ja existeix un registre amb aquestes dades (DNI, correu o usuari)."
+            
+        raise HTTPException(status_code=400, detail=message)
+        
     except Exception as e:
         logger.error(f"Error creating patient: {e}")
-        raise HTTPException(status_code=500, detail="Internal error creating patient")
+        raise HTTPException(status_code=500, detail="Error intern al crear el pacient")
 
 
 @clinic_router.get("/patients", response_model=List[Patient], dependencies=[Depends(require_role(["admin", "doctor"]))])
