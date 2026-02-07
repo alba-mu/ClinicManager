@@ -2,7 +2,6 @@
 
 Aplicació integral de gestió hospitalària que combina un front-end reactiu amb un back-end d'alt rendiment. El projecte implementa un cicle complet de dades (CRUD), autenticació segura i una interfície optimitzada per a entorns clínics.
 
-[🚀 Live Demo](https://your-link.pages.dev)
 
 ## 🧰 Tech Stack
 
