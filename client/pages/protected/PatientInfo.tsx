@@ -4,52 +4,29 @@
  */
 import { useState, useEffect } from "react";
 import { authFetcher } from "../../utils/auth";
+import { validatePatientData } from "../../utils/patients";
+import type { PatientProfile } from "../../types/patients";
 
 interface UserProfile {
     username: string;
     role: string;
 }
 
-interface PatientData {
-    username: string;
-    name: string;
-    birthdate: string;
-    dni: string | null;
-    email: string | null;
-    phone: string | null;
-}
-
 export default function PatientInfo() {
 
     // Estados
-    const [formData, setFormData] = useState<PatientData | null>(null);
-    const [originalData, setOriginalData] = useState<PatientData | null>(null);
+    const [formData, setFormData] = useState<PatientProfile | null>(null);
+    const [originalData, setOriginalData] = useState<PatientProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
 
-    /**
-     * Valida un DNI español (8 números y letra de control)
-     */
-    const validateDNI = (dni: string): boolean => {
-        const letters = "TRWAGMYFPDXBNJZSQVHLCKE";
-        const match = dni.toUpperCase().match(/^(\d{8})([A-Z])$/);
-
-        if (!match) return false;
-
-        const number = parseInt(match[1], 10);
-        const letter = match[2];
-        const expectedLetter = letters[number % 23];
-
-        return letter === expectedLetter;
-    };
-
     useEffect(() => {
         const loadSessionAndData = async () => {
             try {
                 const user = await authFetcher<UserProfile>("/api/users/me");
-                const patient = await authFetcher<PatientData>(`/api/patients/${user.username}`);
+                const patient = await authFetcher<PatientProfile>(`/api/patients/${user.username}`);
 
                 setFormData(patient);
                 setOriginalData(patient); // Guardamos la copia de seguridad aquí
@@ -83,67 +60,30 @@ export default function PatientInfo() {
 
         setSaving(true);
         setError(null);
-        setSuccess(false);
-
-        // 2. Definición de Expresiones Regulares
-        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        const phoneRegex = /^\+[1-9]\d{0,2}\d{9}$/;
-        const nameRegex = /^[a-zA-ZÀ-ÿ\s]{3,}$/;
-
-        // Limpieza de datos
-        const cleanPhone = formData.phone ? formData.phone.replace(/\s+/g, "") : "";
-        const cleanDNI = formData.dni ? formData.dni.trim().toUpperCase() : "";
 
         try {
-            // Validaciones básicas de presencia
-            if (!formData.name.trim()) throw new Error("El nom és obligatori.");
-            if (!formData.birthdate) throw new Error("La data de naixement és obligatòria.");
-            if (!cleanDNI) throw new Error("El DNI és obligatori.");
-            if (!formData.email) throw new Error("El correu electrònic és obligatori.");
+            // Validamos y limpiamos en un solo paso
+            const validatedData = validatePatientData({
+                ...formData,
+                dni: formData.dni || ""
+            });
 
-            // Validación de DNI
-            if (!validateDNI(cleanDNI)) {
-                throw new Error("El DNI no és vàlid: la lletra no correspon al número o el format és incorrecte.");
-            }
-
-            // Validación de Nombre
-            if (!nameRegex.test(formData.name.trim())) {
-                throw new Error("El nom no és vàlid: mínim 3 caràcters i només admet lletres.");
-            }
-
-            // Validación de Email
-            if (formData.email && !emailRegex.test(formData.email)) {
-                throw new Error("El format del correu electrònic no és correcte.");
-            }
-
-            // Validación de Teléfono
-            if (cleanPhone && !phoneRegex.test(cleanPhone)) {
-                throw new Error("El número de telèfon no és vàlid.");
-            }
-
-            // Validación de Fecha
-            if (new Date(formData.birthdate) > new Date()) {
-                throw new Error("La data de naixement no pot ser futura.");
-            }
-
-            // 4. Si todo es correcto, realizar la llamada
+            // Realizamos la llamada con los datos limpios
             await authFetcher(`/api/patients/${formData.username}`, {
                 method: "PATCH",
                 body: JSON.stringify({
-                    name: formData.name.trim(),
-                    birthDate: formData.birthdate,
-                    dni: cleanDNI, // Enviamos el DNI limpio y en mayúsculas
-                    email: formData.email?.trim() || null,
-                    phone: cleanPhone || null,
+                    name: validatedData.name,
+                    birthDate: validatedData.birthdate, // Ojo: birthDate para el API
+                    dni: validatedData.dni,
+                    email: validatedData.email,
+                    phone: validatedData.phone,
                 }),
             });
 
             setSuccess(true);
             window.scrollTo(0, 0);
-            setTimeout(() => setSuccess(false), 4000);
-
         } catch (err: any) {
-            setError(err.message || "Error en actualitzar les dades.");
+            setError(err.message);
         } finally {
             setSaving(false);
         }

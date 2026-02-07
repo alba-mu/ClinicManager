@@ -3,26 +3,8 @@ import PatientForm from "../../components/PatientForm";
 import PatientList from "../../components/PatientList";
 import FilterInput from "../../components/FilterInput";
 import { authFetcher } from "../../utils/auth";
-import type { Patient } from "../../types/patient";
-
-interface ApiPatient {
-    username: string;
-    name: string;
-    birthdate?: string;
-    birthDate?: string;
-    dni: string;
-    email?: string | null;
-    phone?: string | null;
-}
-
-const normalizePatient = (patient: ApiPatient): Patient => ({
-    username: patient.username,
-    name: patient.name,
-    birthdate: patient.birthdate ?? patient.birthDate ?? "",
-    dni: patient.dni,
-    email: patient.email ?? null,
-    phone: patient.phone ?? null,
-});
+import { createPatient, deletePatient as deletePatientApi, listPatients, updatePatient } from "../../utils/patients";
+import type { Patient } from "../../types/patients";
 
 export default function PatientsCRUD() {
     const [patients, setPatients] = useState<Patient[]>([]);
@@ -39,8 +21,8 @@ export default function PatientsCRUD() {
         setLoading(true);
         setError(null);
         try {
-            const data = await authFetcher<ApiPatient[]>("/api/patients");
-            setPatients(data.map(normalizePatient));
+            const data = await listPatients();
+            setPatients(data);
         } catch (err: any) {
             setError(err.message || "No s'han pogut carregar els pacients.");
         } finally {
@@ -76,57 +58,27 @@ export default function PatientsCRUD() {
         );
     }, [patients, filter]);
 
-    const savePatient = async (patient: Patient) => {
+    const savePatient = async (patientData: Patient) => {
         setSaving(true);
         setError(null);
-        setSuccess(null);
-
         try {
             if (editingPatient) {
-                const payload = {
-                    name: patient.name.trim(),
-                    birthDate: patient.birthdate,
-                    dni: patient.dni.trim(),
-                    email: patient.email?.trim() || null,
-                    phone: patient.phone?.trim() || null,
-                };
-
-                const updated = await authFetcher<ApiPatient>(
-                    `/api/patients/${patient.username}`,
-                    {
-                        method: "PATCH",
-                        body: JSON.stringify(payload),
-                    }
-                );
-
-                const normalized = normalizePatient(updated);
-                setPatients((prev) =>
-                    prev.map((p) => (p.username === normalized.username ? normalized : p))
-                );
+                const updated = await updatePatient(patientData);
+                setPatients(prev => prev.map(p => p.username === updated.username ? updated : p));
+                setSuccess(`Pacient ${updated.name} actualitzat.`);
                 setEditingPatient(null);
-                setSuccess("Pacient actualitzat correctament.");
             } else {
-                const payload = {
-                    username: patient.username.trim(),
-                    name: patient.name.trim(),
-                    birthDate: patient.birthdate,
-                    dni: patient.dni.trim(),
-                    email: patient.email?.trim() || null,
-                    phone: patient.phone?.trim() || null,
-                };
-
-                const created = await authFetcher<ApiPatient>("/api/patients", {
-                    method: "POST",
-                    body: JSON.stringify(payload),
-                });
-
-                setPatients((prev) => [...prev, normalizePatient(created)]);
-                setSuccess("Pacient creat correctament.");
+                const created = await createPatient(patientData);
+                setPatients(prev => [created, ...prev]); // Añadir al principio
+                setSuccess(`Pacient ${created.name} creat correctament.`);
             }
+            // Importante: El formulario se limpia vía props en PatientForm
         } catch (err: any) {
-            setError(err.message || "No s'han pogut desar les dades.");
+            setError(err.message || "Error al desar el pacient.");
         } finally {
             setSaving(false);
+            // Limpiar mensaje de éxito tras 3 segundos
+            setTimeout(() => setSuccess(null), 3000);
         }
     };
 
@@ -136,7 +88,7 @@ export default function PatientsCRUD() {
         setError(null);
         setSuccess(null);
         try {
-            await authFetcher(`/api/patients/${username}`, { method: "DELETE" });
+            await deletePatientApi(username);
             setPatients((prev) => prev.filter((p) => p.username !== username));
             if (editingPatient?.username === username) setEditingPatient(null);
             setSuccess("Pacient eliminat correctament.");

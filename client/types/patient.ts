@@ -6,3 +6,5 @@ export interface Patient {
   email?: string | null;
   phone?: string | null;
 }
+
+

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Patient } from "../types/patient";
+import type { Patient } from "../types/patients";
+import { validatePatientData } from "../utils/patients";
 
 interface Props {
   onSave: (patient: Patient) => void;
@@ -21,25 +22,24 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
   const [form, setForm] = useState<Patient>(emptyForm);
 
   useEffect(() => {
-    if (editingPatient) {
-      setForm(editingPatient);
-    } else {
-      setForm(emptyForm);
-    }
+    setForm(editingPatient || emptyForm);
   }, [editingPatient]);
+
+  
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+        const validated = validatePatientData(form);
+        onSave(validated); // Enviamos los datos ya limpios al componente padre
+    } catch (err: any) {
+        alert(err.message); // O usa un estado de error local
+    }
+};
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSave({
-      ...form,
-      email: form.email?.trim() || null,
-      phone: form.phone?.trim() || null,
-    });
   };
 
   return (
@@ -116,15 +116,15 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
         />
       </div>
 
-      <div className="col-12 d-flex gap-2 mt-2">
-        <button className="btn btn-palette-primary" disabled={saving}>
-          {editingPatient ? "Desar canvis" : "Crear pacient"}
+      
+
+      <div className="col-12 d-flex gap-2">
+        <button type="submit" className="btn btn-palette-primary px-4" disabled={saving}>
+          {saving ? 'Desant...' : (editingPatient ? "Actualitzar" : "Registrar Pacient")}
         </button>
-        {editingPatient && (
-          <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={saving}>
-            Cancel·lar
-          </button>
-        )}
+        <button type="button" className="btn btn-light border" onClick={() => { setForm(emptyForm); onCancel(); }}>
+          Netejar
+        </button>
       </div>
     </form>
   );
