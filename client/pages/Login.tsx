@@ -1,6 +1,6 @@
 /**
  * File: Login.tsx
- * Description: Login page that submits credentials to obtain an access token.
+ * Description: Improved login page with show/hide password and clinical aesthetic.
  */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +9,7 @@ import { setToken } from "../utils/auth";
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false); // Usabilidad: Ver contraseña
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -43,57 +44,101 @@ export default function Login() {
   };
 
   return (
-    <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: '70vh' }}>
-      <div className="card shadow-sm border-0 p-4" style={{ maxWidth: '400px', width: '100%', borderRadius: '12px' }}>
-        <div className="text-center mb-4">
-          <h2 className="fw-bold" style={{ color: 'var(--blue-slate)' }}>Benvingut</h2>
-          <p className="text-muted small">Accedeix al panell de Clinic Manager</p>
+    <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
+      <div className="card shadow-lg border-0 overflow-hidden" style={{ maxWidth: '420px', width: '100%', borderRadius: '15px' }}>
+        
+        {/* Decoración superior con el gradiente global */}
+        <div style={{ height: '6px', background: 'var(--nav-gradient)' }}></div>
+
+        <div className="card-body p-5">
+          <div className="text-center mb-4">
+            <div className="mb-3 d-inline-block p-3 rounded-circle shadow-sm" style={{ backgroundColor: '#f8f9fa' }}>
+              <i className="bi bi-shield-lock-fill fs-1" style={{ color: 'var(--primary)' }}></i>
+            </div>
+            <h2 className="fw-bold mb-1" style={{ color: 'var(--text-main)' }}>Benvingut</h2>
+            <p className="text-secondary small">Gestió Hospitalària Professional</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="needs-validation">
+            {/* Input Usuario */}
+            <div className="mb-3">
+              <label className="form-label small fw-semibold text-secondary">Usuari</label>
+              <div className="input-group">
+                <span className="input-group-text bg-light border-end-0">
+                  <i className="bi bi-person text-primary"></i>
+                </span>
+                <input
+                  type="text"
+                  className="form-control border-start-0 ps-0 bg-light"
+                  placeholder="Ex.: alba_admin"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  style={{ fontSize: '0.95rem' }}
+                />
+              </div>
+            </div>
+
+            {/* Input Password con Toggle de visibilidad */}
+            <div className="mb-4">
+              <label className="form-label small fw-semibold text-secondary">Contrasenya</label>
+              <div className="input-group">
+                <span className="input-group-text bg-light border-end-0">
+                  <i className="bi bi-key text-primary"></i>
+                </span>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="form-control border-start-0 border-end-0 ps-0 bg-light"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  style={{ fontSize: '0.95rem' }}
+                />
+                <button 
+                  className="btn btn-light border border-start-0 text-secondary" 
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  <i className={`bi bi-eye${showPassword ? '-slash' : ''}`}></i>
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="alert alert-danger border-0 py-2 small d-flex align-items-center mb-4" role="alert">
+                <i className="bi bi-exclamation-circle-fill me-2"></i>
+                <div>{error}</div>
+              </div>
+            )}
+
+            <button
+              className="btn btn-palette-primary w-100 py-2 shadow-sm fw-bold d-flex align-items-center justify-content-center"
+              type="submit"
+              disabled={loading}
+              style={{ borderRadius: '8px', transition: 'all 0.2s' }}
+            >
+              {loading ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                  Autenticant...
+                </>
+              ) : (
+                <>
+                  Accedir al panell
+                  <i className="bi bi-arrow-right-short ms-2 fs-5"></i>
+                </>
+              )}
+            </button>
+          </form>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label small fw-bold">Usuari</label>
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Ex.: alba_admin"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="mb-3">
-            <label className="form-label small fw-bold">Contrasenya</label>
-            <input
-              type="password"
-              className="form-control"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="alert alert-danger py-2 small" role="alert">
-              {error}
-            </div>
-          )}
-
-          <button
-            className="btn btn-palette-primary w-100 mt-2 py-2"
-            type="submit"
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                Iniciando...
-              </>
-            ) : "Accedir"}
-          </button>
-        </form>
+        <div className="card-footer bg-light border-0 py-3 text-center">
+          <p className="mb-0 small text-muted">
+            <i className="bi bi-info-circle me-1"></i>
+            Accés restringit a personal autoritzat
+          </p>
+        </div>
       </div>
     </div>
   );

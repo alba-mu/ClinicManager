@@ -10,7 +10,7 @@ import type { Patient } from "../../types/patients";
 export default function PatientsCRUD() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
-    
+
     // ESTADO PARA EL MODAL: Guardamos el objeto paciente completo
     const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
 
@@ -89,7 +89,7 @@ export default function PatientsCRUD() {
         const { username, name } = patientToDelete;
         setError(null);
         setSuccess(null);
-        
+
         try {
             await deletePatientApi(username);
             setPatients((prev) => prev.filter((p) => p.username !== username));
@@ -103,22 +103,41 @@ export default function PatientsCRUD() {
     };
 
     const processedPatients = useMemo(() => {
+        // 1. Filtrado (se mantiene igual)
         const query = filter.trim().toLowerCase();
         let result = query
             ? patients.filter(p => [p.name, p.username, p.dni].some(v => v.toLowerCase().includes(query)))
             : [...patients];
 
+        // 2. Ordenación avanzada
         return result.sort((a, b) => {
-            const valA = (a[sortBy as keyof Patient] || "").toString().toLowerCase();
-            const valB = (b[sortBy as keyof Patient] || "").toString().toLowerCase();
+            let valA: string;
+            let valB: string;
+
+            if (sortBy === "surname") {
+                // Extraemos el apellido: tomamos la última palabra del nombre
+                // "Alba García" -> "García"
+                const partsA = a.name.trim().split(" ");
+                const partsB = b.name.trim().split(" ");
+                valA = partsA[1].toLowerCase();
+                valB = partsB[1].toLowerCase();
+            } else {
+                // Ordenación estándar para el resto de campos
+                valA = (a[sortBy as keyof Patient] || "").toString().toLowerCase();
+                valB = (b[sortBy as keyof Patient] || "").toString().toLowerCase();
+            }
+
             if (valA < valB) return isAsc ? -1 : 1;
             if (valA > valB) return isAsc ? 1 : -1;
-            return 0;
+
+            // Si los apellidos son iguales, desempatamos por el nombre completo
+            return a.name.localeCompare(b.name) * (isAsc ? 1 : -1);
         });
     }, [patients, filter, sortBy, isAsc]);
 
     return (
         <div className="container-lg mt-5 mb-5 px-4">
+            {/* HEADER DE LA SECCIÓN */}
             <div className="row align-items-center mb-5 g-4">
                 <div className="col-12 col-md-8">
                     <div className="d-flex align-items-center gap-3 mb-2">
@@ -127,15 +146,33 @@ export default function PatientsCRUD() {
                         </div>
                         <h1 className="fw-bold m-0" style={{ color: 'var(--text-main)' }}>Gestió de pacients</h1>
                     </div>
-                    <p className="text-secondary mb-0">Benvingut al panell de control professional.</p>
+                    <p className="text-secondary mb-0">
+                        Benvingut al panell de control professional. Aquí podeu gestionar les fitxes mèdiques i el registre de pacients.
+                    </p>
+                    <div className="d-flex gap-3 mt-2">
+                        <span className="badge bg-white border fw-normal" style={{ color: 'var(--primary)' }}>
+                            <i className="bi bi-shield-check me-1"></i> Rol: {role}
+                        </span>
+                        <span className="badge bg-white border fw-normal" style={{ color: 'var(--text-secondary)' }}>
+                            <i className="bi bi-info-circle me-1"></i>
+                            {role === "admin" ? "Permisos d'esborrat actius" : "Sense permisos d'esborrat"}
+                        </span>
+                    </div>
                 </div>
                 <div className="col-12 col-md-4 text-md-end">
-                    <button className="btn btn-white border shadow-sm" onClick={loadPatients} disabled={loading}>
+                    <button
+                        className="btn btn-white border shadow-sm"
+                        style={{ transition: 'all 0.3s ease' }}
+                        onClick={loadPatients}
+                        disabled={loading}
+                    >
                         <i className={`bi bi-arrow-clockwise me-2 ${loading ? 'spin' : ''}`} style={{ color: 'var(--primary)' }}></i>
                         Actualitzar dades
                     </button>
                 </div>
             </div>
+
+
 
             <div className="card mb-5 border-0 shadow-sm overflow-hidden" style={{ borderRadius: '12px' }}>
                 <div className="card-header border-0 py-3 text-white" style={{ background: editingPatient ? 'var(--nav-gradient)' : 'var(--primary)' }}>
@@ -149,6 +186,16 @@ export default function PatientsCRUD() {
                     {success && <div className="alert border-0 shadow-sm mb-4 fade show text-white" style={{ backgroundColor: 'var(--accent)' }}>{success}</div>}
                     <PatientForm onSave={savePatient} editingPatient={editingPatient} onCancel={() => setEditingPatient(null)} saving={saving} />
                 </div>
+            </div>
+
+            <hr className="my-5 opacity-10" />
+
+            {/* SECCIÓN LISTADO */}
+            <div className="d-flex align-items-center justify-content-between mb-2">
+                <h4 className="fw-bold m-0" style={{ color: 'var(--text-main)' }}>Directori de pacients</h4>
+                <span className="badge rounded-pill text-white" style={{ backgroundColor: 'var(--primary)', color: 'var(--text-main)' }}>
+                    {processedPatients.length} pacients trobats
+                </span>
             </div>
 
             <FilterInput filterValue={filter} onFilterChange={setFilter} sortValue={sortBy} onSortChange={setSortBy} isAsc={isAsc} onToggleDir={() => setIsAsc(!isAsc)} />
@@ -172,7 +219,7 @@ export default function PatientsCRUD() {
                 title="Confirmar eliminació"
                 message={
                     <>
-                        Estàs segur que vols esborrar el pacient <strong>{patientToDelete?.name}</strong>? 
+                        Estàs segur que vols esborrar el pacient <strong>{patientToDelete?.name}</strong>?
                         Aquesta acció no es pot desfer.
                     </>
                 }

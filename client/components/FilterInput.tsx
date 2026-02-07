@@ -61,6 +61,7 @@ export default function FilterInput({
             onChange={(e) => onSortChange(e.target.value)}
           >
             <option value="name">Nom</option>
+            <option value="surname">Cognom</option>
             <option value="username">Usuari</option>
             <option value="dni">DNI</option>
             <option value="birthdate">Data Naixement</option>

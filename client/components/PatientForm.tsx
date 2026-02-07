@@ -65,7 +65,7 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                         <i className="bi bi-person-badge"></i>
                     </span>
                     <input
-                        className="form-control border-start-0 ps-0"
+                        className="form-control border-start-0 ps-2"
                         name="username"
                         placeholder="jdoe88"
                         value={form.username}
@@ -86,7 +86,7 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                         <i className="bi bi-person"></i>
                     </span>
                     <input
-                        className="form-control border-start-0 ps-0"
+                        className="form-control border-start-0 ps-2"
                         name="name"
                         placeholder="Nom i cognoms"
                         value={form.name}
@@ -106,7 +106,7 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                         <i className="bi bi-calendar-event"></i>
                     </span>
                     <input
-                        className="form-control border-start-0 ps-0"
+                        className="form-control border-start-0 ps-2"
                         type="date"
                         name="birthdate"
                         value={form.birthdate}
@@ -126,7 +126,7 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                         <i className="bi bi-card-text"></i>
                     </span>
                     <input
-                        className="form-control border-start-0 ps-0"
+                        className="form-control border-start-0 ps-2"
                         name="dni"
                         placeholder="12345678X"
                         value={form.dni}
@@ -144,7 +144,7 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                         <i className="bi bi-telephone"></i>
                     </span>
                     <input
-                        className="form-control border-start-0 ps-0"
+                        className="form-control border-start-0 ps-2"
                         name="phone"
                         placeholder="+34600112233"
                         value={form.phone || ""}
@@ -161,7 +161,7 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                         <i className="bi bi-envelope"></i>
                     </span>
                     <input
-                        className="form-control border-start-0 ps-0"
+                        className="form-control border-start-0 ps-2"
                         type="email"
                         name="email"
                         placeholder="exemple@clinic.com"
