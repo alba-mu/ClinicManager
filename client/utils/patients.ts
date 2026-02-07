@@ -1,6 +1,17 @@
+/**
+ * @file patients.ts
+ * @description Patient API helpers and validation utilities.
+ */
+
 import { authFetcher } from "./auth";
 import type { ApiPatient, Patient, PatientValidationInput } from "../types/patients";
 
+/**
+ * Normalizes API patient payloads into the client model.
+ *
+ * @param {ApiPatient} patient - The raw patient payload from the API.
+ * @returns {Patient} The normalized patient model.
+ */
 const normalizePatient = (patient: ApiPatient): Patient => ({
   username: patient.username,
   name: patient.name,
@@ -10,15 +21,26 @@ const normalizePatient = (patient: ApiPatient): Patient => ({
   phone: patient.phone ?? null,
 });
 
+/**
+ * Retrieves all patients from the API.
+ *
+ * @returns {Promise<Patient[]>} A promise that resolves to a list of patients.
+ */
 export const listPatients = async (): Promise<Patient[]> => {
   const data = await authFetcher<ApiPatient[]>("/api/patients");
   return data.map(normalizePatient);
 };
 
+/**
+ * Creates a new patient through the API.
+ *
+ * @param {Patient} patient - The patient data to create.
+ * @returns {Promise<Patient>} A promise that resolves to the created patient.
+ */
 export const createPatient = async (patient: Patient): Promise<Patient> => {
   const payload = {
     ...patient,
-    birthDate: patient.birthdate // Enviamos como espera el modelo de Python
+    birthDate: patient.birthdate
   };
   const created = await authFetcher<ApiPatient>("/api/patients", {
     method: "POST",
@@ -27,8 +49,13 @@ export const createPatient = async (patient: Patient): Promise<Patient> => {
   return normalizePatient(created);
 };
 
+/**
+ * Updates a patient through the API.
+ *
+ * @param {Patient} patient - The patient data to update.
+ * @returns {Promise<Patient>} A promise that resolves to the updated patient.
+ */
 export const updatePatient = async (patient: Patient): Promise<Patient> => {
-  // En un PATCH no solemos enviar el username porque está en la URL
   const { username, ...updateData } = patient;
   const payload = {
     ...updateData,
@@ -42,13 +69,22 @@ export const updatePatient = async (patient: Patient): Promise<Patient> => {
   return normalizePatient(updated);
 };
 
+/**
+ * Deletes a patient by username.
+ *
+ * @param {string} username - The patient username.
+ * @returns {Promise<void>} A promise that resolves when deletion completes.
+ */
 export const deletePatient = async (username: string): Promise<void> => {
   await authFetcher(`/api/patients/${username}`, { method: "DELETE" });
 };
 
 
 /**
- * Lógica de validación centralizada
+ * Validates and normalizes patient input.
+ *
+ * @param {PatientValidationInput} data - Raw patient input from the UI.
+ * @returns {Patient} The sanitized patient model ready for API usage.
  */
 export const validatePatientData = (data: PatientValidationInput): Patient => {
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -58,38 +94,31 @@ export const validatePatientData = (data: PatientValidationInput): Patient => {
   const cleanDNI = data.dni.trim().toUpperCase();
   const cleanPhone = data.phone ? data.phone.replace(/\s+/g, "") : "";
 
-  // 1. Validaciones de presencia
   if (!data.name.trim()) throw new Error("El nom és obligatori.");
   if (!data.birthdate) throw new Error("La data de naixement és obligatòria.");
   if (!cleanDNI) throw new Error("El DNI és obligatori.");
   if (!data.email?.trim()) throw new Error("El correu electrònic és obligatori.");
 
-  // 2. Validación DNI
   if (!isValidDNI(cleanDNI)) {
     throw new Error("El DNI no és vàlid: la lletra no correspon o el format és incorrecte.");
   }
 
-  // 3. Validación Nombre
   if (!nameRegex.test(data.name.trim())) {
     throw new Error("El nom ha de tenir mínim 3 lletres.");
   }
 
-  // 4. Validación Email
   if (data.email && !emailRegex.test(data.email.trim())) {
     throw new Error("El format del correu electrònic no és correcte.");
   }
 
-  // 5. Validación Teléfono (opcional pero con formato si existe)
   if (cleanPhone && !phoneRegex.test(cleanPhone)) {
     throw new Error("El telèfon ha d'incloure prefix (ex: +34600000000).");
   }
 
-  // 6. Validación Fecha
   if (new Date(data.birthdate) > new Date()) {
     throw new Error("La data de naixement no pot ser futura.");
   }
 
-  // Retornamos los datos ya limpios para ser enviados al API
   return {
     ...data,
     dni: cleanDNI,
@@ -100,7 +129,10 @@ export const validatePatientData = (data: PatientValidationInput): Patient => {
 };
 
 /**
- * Función interna para el algoritmo del DNI
+ * Validates the Spanish DNI control letter.
+ *
+ * @param {string} dni - The DNI value to validate.
+ * @returns {boolean} Whether the DNI is valid.
  */
 function isValidDNI(dni: string): boolean {
   const letters = "TRWAGMYFPDXBNJZSQVHLCKE";

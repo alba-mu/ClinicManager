@@ -1,7 +1,7 @@
 /**
- * File: App.tsx
- * Description: Application root component. Sets up routing and renders
- * the global layout (Menu and Footer) and the main content area.
+ * @file App.tsx
+ * @description Application root that defines routes and renders the global
+ * layout with navigation, content, and footer.
  */
 
 import { Routes, Route } from "react-router-dom";
@@ -16,6 +16,11 @@ import RoleGuard from "./components/RoleGuard";
 import Menu from "./layout/Menu";
 import Footer from "./layout/Footer";
 
+/**
+ * Root application component that configures public and protected routes.
+ *
+ * @returns {JSX.Element} The application layout with routing.
+ */
 export default function App() {
   return (
     <div className="d-flex flex-column min-vh-100">
@@ -23,27 +28,24 @@ export default function App() {
 
       <main className="container d-flex flex-column flex-grow-1">
         <Routes>
-          {/* Rutas Públicas */}
+          {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/about" element={<AboutUs />} />
 
-          {/* Nivel 1: Protección de Logueo (Cualquier usuario autenticado) */}
+          {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/user" element={<UserInfo />} />
 
-            {/* Nivel 2: Protección por Roles Específicos */}
-
-            {/* Solo Pacientes */}
+            {/* Patient Role */}
             <Route element={<RoleGuard allowedRoles={["patient"]} />}>
               <Route path="/me" element={<PatientInfo />} />
             </Route>
 
-            {/* Solo Doctores o Admins */}
+            {/* Doctor and Admin Roles */}
             <Route element={<RoleGuard allowedRoles={["doctor", "admin"]} />}>
               <Route path="/patients" element={<PatientsCRUD />} />
             </Route>
-
           </Route>
         </Routes>
       </main>

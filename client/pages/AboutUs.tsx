@@ -1,8 +1,19 @@
 /**
- * File: AboutUs.tsx
- * Description: About page describing the project, mission and technology stack.
+ * @file AboutUs.tsx
+ * @description About page with project mission, values, and technology stack.
+ */
+
+/**
+ * Renders the About page content for the application.
+ *
+ * @returns {JSX.Element} The About page layout.
  */
 export default function AboutUs() {
+  /**
+   * Feature values displayed as cards on the page.
+   *
+   * @returns {Array<{ title: string; desc: string; icon: string }>} Value metadata.
+   */
   const values = [
     { title: "Innovació", desc: "Fem servir tecnologies com FastAPI i React per oferir rapidesa.", icon: "bi-cpu" },
     { title: "Cura", desc: "El benestar del pacient és el centre del nostre desenvolupament.", icon: "bi-heart-pulse" },
@@ -11,7 +22,6 @@ export default function AboutUs() {
 
   return (
     <div className="about-container pb-5">
-      {/* Main header */}
       <section className="about-header py-3 mb-5 rounded m-3" style={{ backgroundColor: 'var(--primary)', color: 'white' }}>
         <div className="container text-center">
           <h1 className="display-4 fw-bold">Sobre Clinic Manager</h1>
@@ -20,7 +30,6 @@ export default function AboutUs() {
       </section>
 
       <div className="container">
-        {/* Mission section */}
         <div className="row align-items-center mb-4">
           <div className="col-lg-8">
             <h2 className="fw-bold mb-4" style={{ color: 'var(--primary)' }}>La nostra missió</h2>
@@ -45,7 +54,6 @@ export default function AboutUs() {
           </div>
         </div>
 
-        {/* Values section (cards) */}
         <div className="row g-4 mb-4">
           {values.map((v, i) => (
             <div className="col-md-4" key={i}>
@@ -60,7 +68,6 @@ export default function AboutUs() {
           ))}
         </div>
 
-        {/* About page footer */}
         <div className="text-center py-4 rounded-4" style={{ backgroundColor: 'var(--mint-cream)' }}>
           <h3 className="fw-bold mb-2">Vols saber-ne més?</h3>
           <p className="text-secondary">Desenvolupat per Alba Muñoz com a part de l'assignatura Desenvolupament d'Aplicacions Web en entorn Client</p>

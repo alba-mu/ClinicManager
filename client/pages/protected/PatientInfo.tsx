@@ -1,20 +1,19 @@
 /**
- * File: pages/protected/PatientInfo.tsx
- * Description: Formulario que edita los datos del paciente actualmente logueado.
+ * @file PatientInfo.tsx
+ * @description Protected page that lets the current patient update their personal data.
  */
 import { useState, useEffect } from "react";
 import { authFetcher } from "../../utils/auth";
-import { validatePatientData } from "../../utils/patients";
+import { updatePatient, validatePatientData } from "../../utils/patients";
 import type { PatientProfile } from "../../types/patients";
+import type { User as UserProfile } from "../../types/user";
 
-interface UserProfile {
-    username: string;
-    role: string;
-}
-
+/**
+ * Renders the current patient's profile edit form.
+ *
+ * @returns {JSX.Element} The patient profile page layout.
+ */
 export default function PatientInfo() {
-
-    // Estados
     const [formData, setFormData] = useState<PatientProfile | null>(null);
     const [originalData, setOriginalData] = useState<PatientProfile | null>(null);
     const [loading, setLoading] = useState(true);
@@ -22,6 +21,11 @@ export default function PatientInfo() {
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
 
+    /**
+     * Loads session details and the current patient's profile.
+     *
+     * @returns {Promise<void>} A promise that resolves when data is loaded.
+     */
     useEffect(() => {
         const loadSessionAndData = async () => {
             try {
@@ -29,7 +33,7 @@ export default function PatientInfo() {
                 const patient = await authFetcher<PatientProfile>(`/api/patients/${user.username}`);
 
                 setFormData(patient);
-                setOriginalData(patient); // Guardamos la copia de seguridad aquí
+                setOriginalData(patient);
             } catch (err: any) {
                 setError("No s'han pogut carregar les teves dades.");
             } finally {
@@ -39,6 +43,12 @@ export default function PatientInfo() {
         loadSessionAndData();
     }, []);
 
+    /**
+     * Updates the form state when an input changes.
+     *
+     * @param {React.ChangeEvent<HTMLInputElement>} e - The input change event.
+     * @returns {void}
+     */
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!formData) return;
         const { name, value } = e.target;
@@ -46,6 +56,11 @@ export default function PatientInfo() {
         setSuccess(false);
     };
 
+    /**
+     * Resets the form to the original profile values.
+     *
+     * @returns {void}
+     */
     const handleReset = () => {
         if (originalData) {
             setFormData(originalData);
@@ -54,6 +69,12 @@ export default function PatientInfo() {
         }
     };
 
+    /**
+     * Submits updated patient data to the API.
+     *
+     * @param {React.FormEvent} e - The form submission event.
+     * @returns {Promise<void>} A promise that resolves when saving finishes.
+     */
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData) return;
@@ -62,23 +83,12 @@ export default function PatientInfo() {
         setError(null);
 
         try {
-            // Validamos y limpiamos en un solo paso
             const validatedData = validatePatientData({
                 ...formData,
                 dni: formData.dni || ""
             });
 
-            // Realizamos la llamada con los datos limpios
-            await authFetcher(`/api/patients/${formData.username}`, {
-                method: "PATCH",
-                body: JSON.stringify({
-                    name: validatedData.name,
-                    birthDate: validatedData.birthdate, // Ojo: birthDate para el API
-                    dni: validatedData.dni,
-                    email: validatedData.email,
-                    phone: validatedData.phone,
-                }),
-            });
+            await updatePatient(validatedData);
 
             setSuccess(true);
             window.scrollTo(0, 0);
@@ -124,7 +134,6 @@ export default function PatientInfo() {
 
                             <form onSubmit={handleSubmit}>
                                 <div className="row g-3">
-                                    {/* Nom Complet */}
                                     <div className="col-12 col-md-6">
                                         <label className="form-label fw-bold text-secondary small">
                                             NOM COMPLET <span className="text-danger">*</span>
@@ -135,7 +144,6 @@ export default function PatientInfo() {
                                         </div>
                                     </div>
 
-                                    {/* Data de Naixement */}
                                     <div className="col-12 col-md-6">
                                         <label className="form-label fw-bold text-secondary small">
                                             DATA DE NAIXEMENT <span className="text-danger">*</span>
@@ -146,7 +154,6 @@ export default function PatientInfo() {
                                         </div>
                                     </div>
 
-                                    {/* DNI */}
                                     <div className="col-12 col-md-6">
                                         <label className="form-label fw-bold text-secondary small">
                                             DNI <span className="text-danger">*</span>
@@ -157,7 +164,6 @@ export default function PatientInfo() {
                                         </div>
                                     </div>
 
-                                    {/* Telèfon */}
                                     <div className="col-12 col-md-6">
                                         <label className="form-label fw-bold text-secondary small">TELÈFON</label>
                                         <div className="input-group">
@@ -166,7 +172,6 @@ export default function PatientInfo() {
                                         </div>
                                     </div>
 
-                                    {/* Correu Electrònic */}
                                     <div className="col-12">
                                         <label className="form-label fw-bold text-secondary small">
                                             CORREU ELECTRÒNIC <span className="text-danger">*</span>
@@ -178,7 +183,6 @@ export default function PatientInfo() {
                                     </div>
                                 </div>
 
-                                {/* Nota de camps obligatoris */}
                                 <div className="mb-3 mt-3">
                                     <p className="text-muted small italic">
                                         <span className="text-danger">*</span> Camps obligatoris

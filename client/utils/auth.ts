@@ -1,20 +1,41 @@
 /**
- * File: utils/auth.ts
- * Description: Helpers to persist JWT and an authenticated fetcher supporting options.
+ * @file auth.ts
+ * @description Utilities to persist the access token and perform authenticated
+ * HTTP requests.
  */
 
-export const getToken = () => localStorage.getItem("access_token");
-export const setToken = (token: string) => localStorage.setItem("access_token", token);
-export const removeToken = () => localStorage.removeItem("access_token");
+/**
+ * Reads the access token from local storage.
+ *
+ * @returns {string | null} The stored access token, or null if missing.
+ */
+export const getToken = (): string | null => localStorage.getItem("access_token");
 
 /**
- * Authenticated fetcher
- * Now accepts an optional 'options' argument to support PATCH, POST, etc.
+ * Persists the access token in local storage.
+ *
+ * @param {string} token - The access token to store.
+ * @returns {void}
+ */
+export const setToken = (token: string): void => localStorage.setItem("access_token", token);
+
+/**
+ * Removes the access token from local storage.
+ *
+ * @returns {void}
+ */
+export const removeToken = (): void => localStorage.removeItem("access_token");
+
+/**
+ * Performs a fetch request with JSON defaults and optional authentication.
+ *
+ * @param {string} url - The request URL.
+ * @param {RequestInit} [options] - Optional fetch configuration such as method and body.
+ * @returns {Promise<T>} A promise that resolves to the parsed JSON response.
  */
 export const authFetcher = <T>(url: string, options?: RequestInit): Promise<T> => {
   const token = getToken();
   
-  // Combinamos las cabeceras por defecto con las que vengan en 'options'
   const headers: HeadersInit = {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -22,11 +43,10 @@ export const authFetcher = <T>(url: string, options?: RequestInit): Promise<T> =
   };
 
   return fetch(url, {
-    ...options, // Propaga method, body, etc.
+    ...options,
     headers,
   }).then(async (res) => {
     if (!res.ok) {
-      // Intentamos extraer el detalle del error del backend (FastAPI suele usar {detail: "..."})
       const errorData = await res.json().catch(() => ({}));
       throw new Error(errorData.detail || "Error en la petició");
     }

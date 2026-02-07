@@ -1,18 +1,20 @@
 /**
- * File: Footer.tsx
- * Description: React component that renders the application footer.
- * It appears at the bottom of pages and contains project information
- * and author credits.
+ * @file Footer.tsx
+ * @description Application footer with branding, navigation, and credits.
  */
 import { Link } from "react-router-dom";
 import clinicLogo from "../assets/clinic-logo.svg";
 
+/**
+ * Renders the application footer.
+ *
+ * @returns {JSX.Element} The footer layout.
+ */
 export default function Footer() {
   return (
-    <footer className="footer-main pt-5 pb-3 mt-auto border-top">
+    <footer className="footer-main pt-5 pb-3 mt-auto border-top ">
       <div className="container">
-        <div className="row gy-4">
-          {/* Column 1: Branding and description */}
+        <div className="row gy-4 justify-content-center">
           <div className="col-lg-4 col-md-6">
             <div className="d-flex align-items-center gap-2 mb-3">
               <img src={clinicLogo} alt="Clinic Logo" height="30" style={{ filter: 'brightness(0) invert(1)' }} />
@@ -23,7 +25,6 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Column 2: Quick links */}
           <div className="col-lg-2 col-md-6">
             <h6 className="text-white fw-bold mb-3">Navegació</h6>
             <ul className="list-unstyled footer-links">
@@ -32,7 +33,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Contact information (example) */}
           <div className="col-lg-3 col-md-6">
             <h6 className="text-white fw-bold mb-3">Contacte</h6>
             <ul className="list-unstyled text-white-50 small">
@@ -45,8 +45,7 @@ export default function Footer() {
 
         <hr className="my-4 border-secondary opacity-25" />
 
-        {/* Final credits */}
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+        <div className="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
           <p className="mb-0 small text-white-50">
             © 2026 <strong>Clinic Manager</strong>. Tots els drets reservats.
           </p>

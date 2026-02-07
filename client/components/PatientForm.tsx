@@ -1,7 +1,15 @@
+/**
+ * @file PatientForm.tsx
+ * @description Patient form component for creating and editing records.
+ */
+
 import { useEffect, useState } from "react";
 import type { Patient } from "../types/patients";
 import { validatePatientData } from "../utils/patients";
 
+/**
+ * Props for the patient form component.
+ */
 interface Props {
     onSave: (patient: Patient) => void;
     editingPatient: Patient | null;
@@ -9,6 +17,9 @@ interface Props {
     saving?: boolean;
 }
 
+/**
+ * Empty form template for initializing and resetting the form.
+ */
 const emptyForm: Patient = {
     username: "",
     name: "",
@@ -18,21 +29,48 @@ const emptyForm: Patient = {
     phone: "",
 };
 
+/**
+ * Renders the patient create/edit form.
+ *
+ * @param {Props} props - Component props.
+ * @param {(patient: Patient) => void} props.onSave - Callback for saving a patient.
+ * @param {Patient | null} props.editingPatient - Patient being edited, if any.
+ * @param {() => void} props.onCancel - Callback for canceling edits.
+ * @param {boolean} [props.saving] - Whether a save operation is in progress.
+ * @returns {JSX.Element} The patient form layout.
+ */
 export default function PatientForm({ onSave, editingPatient, onCancel, saving }: Props) {
     const [form, setForm] = useState<Patient>(emptyForm);
     const [localError, setLocalError] = useState<string | null>(null);
 
+    /**
+     * Syncs the form with the editing patient and clears validation errors.
+     *
+     * @returns {void}
+     */
     useEffect(() => {
         setForm(editingPatient || emptyForm);
-        setLocalError(null); // Limpiar errores al cambiar de paciente
+        setLocalError(null);
     }, [editingPatient]);
 
+    /**
+     * Updates form state on input changes.
+     *
+     * @param {React.ChangeEvent<HTMLInputElement>} e - The input change event.
+     * @returns {void}
+     */
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setForm((prev) => ({ ...prev, [name]: value }));
-        if (localError) setLocalError(null); // Limpiar error mientras el usuario corrige
+        if (localError) setLocalError(null);
     };
 
+    /**
+     * Validates and submits the form data.
+     *
+     * @param {React.FormEvent} e - The form submission event.
+     * @returns {void}
+     */
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         try {
@@ -45,7 +83,6 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
 
     return (
         <form onSubmit={handleSubmit} className="row g-3">
-            {/* Mensaje de Error Local */}
             {localError && (
                 <div className="col-12">
                     <div className="alert alert-danger d-flex align-items-center py-2 shadow-sm border-0 mb-0">
@@ -55,7 +92,6 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                 </div>
             )}
 
-            {/* USUARI */}
             <div className="col-12 col-md-4">
                 <label className="form-label fw-bold text-secondary small text-uppercase">
                     Usuari <span className="text-danger">*</span>
@@ -76,7 +112,6 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                 </div>
             </div>
 
-            {/* NOM COMPLET */}
             <div className="col-12 col-md-4">
                 <label className="form-label fw-bold text-secondary small text-uppercase">
                     Nom Complet <span className="text-danger">*</span>
@@ -96,7 +131,6 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                 </div>
             </div>
 
-            {/* DATA NAIXEMENT */}
             <div className="col-12 col-md-4">
                 <label className="form-label fw-bold text-secondary small text-uppercase">
                     Data Naixement <span className="text-danger">*</span>
@@ -116,7 +150,6 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                 </div>
             </div>
 
-            {/* DNI */}
             <div className="col-12 col-md-4">
                 <label className="form-label fw-bold text-secondary small text-uppercase">
                     DNI <span className="text-danger">*</span>
@@ -136,7 +169,6 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                 </div>
             </div>
 
-            {/* TELÈFON */}
             <div className="col-12 col-md-4">
                 <label className="form-label fw-bold text-secondary small text-uppercase">Telèfon</label>
                 <div className="input-group">
@@ -153,7 +185,6 @@ export default function PatientForm({ onSave, editingPatient, onCancel, saving }
                 </div>
             </div>
 
-            {/* EMAIL */}
             <div className="col-12 col-md-4">
                 <label className="form-label fw-bold text-secondary small text-uppercase">Correu Electrònic</label>
                 <div className="input-group">

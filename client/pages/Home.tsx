@@ -1,6 +1,6 @@
 /**
- * File: Home.tsx
- * Description: Public home page with hero, feature cards and a map of clinics.
+ * @file Home.tsx
+ * @description Public landing page with hero content, feature highlights, and a clinic map.
  */
 
 import { Map, Marker } from 'pigeon-maps';
@@ -9,18 +9,30 @@ import { getToken } from "../utils/auth";
 import { useState, useEffect } from "react";
 
 
+/**
+ * Renders the public home page with conditional messaging based on auth state.
+ *
+ * @returns {JSX.Element} The home page layout.
+ */
 export default function HomePage() {
-  // Estado para saber si el usuario está logueado
   const [isLoggedIn, setIsLoggedIn] = useState(!!getToken());
 
-  // Actualizamos el estado si cambia el token (por ejemplo, al cerrar sesión)
+  /**
+   * Synchronizes the login state when the access token changes.
+   *
+   * @returns {void}
+   */
   useEffect(() => {
     const handleStorage = () => setIsLoggedIn(!!getToken());
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  // Example coordinates for map markers
+  /**
+   * Static clinic locations displayed on the map.
+   *
+   * @returns {Array<{ id: number; name: string; lat: number; lng: number }>} Location list.
+   */
   const locations = [
     { id: 1, name: "Clínica Diagonal Mar", lat: 41.4088, lng: 2.2139 },
     { id: 2, name: "Clínica Eixample Central", lat: 41.3935, lng: 2.1645 },
@@ -30,11 +42,10 @@ export default function HomePage() {
 
   return (
     <div className="homepage-container">
-      {/* Hero section */}
       <section className="hero-section text-center text-white d-flex align-items-center justify-content-center">
         <div className="container">
           {isLoggedIn ? (
-            /* Mensaje para usuarios logueados */
+            /* Message to logged-in users */
             <>
               <h1 className="display-4 fw-bold mb-3">
                 Benvingut/da de nou!
@@ -50,7 +61,7 @@ export default function HomePage() {
               </Link>
             </>
           ) : (
-            /* Mensaje para usuarios NO logueados */
+            /* Message to guests */
             <>
               <h1 className="display-4 fw-bold mb-3">
                 La teva salut, la nostra prioritat
@@ -69,7 +80,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features section */}
       <section className="features-section py-5">
         <div className="container">
           <h2 className="text-center mb-5 fw-bold text-main">Què pots fer amb Clinic Manager?</h2>
@@ -105,7 +115,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Map section */}
       <section className="map-section py-5 bg-light">
         <div className="container">
           <h2 className="text-center mb-5 fw-bold text-main">Les nostres clíniques</h2>

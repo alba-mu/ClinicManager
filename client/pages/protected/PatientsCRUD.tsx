@@ -1,19 +1,26 @@
+/**
+ * @file PatientsCRUD.tsx
+ * @description Patient management page with CRUD operations, filtering, and sorting.
+ */
+
 import { useEffect, useMemo, useState } from "react";
 import PatientForm from "../../components/PatientForm";
 import PatientList from "../../components/PatientList";
 import FilterInput from "../../components/FilterInput";
-import ConfirmModal from "../../components/ConfirmModal"; // Asegúrate de que la ruta es correcta
+import ConfirmModal from "../../components/ConfirmModal";
 import { authFetcher } from "../../utils/auth";
 import { createPatient, deletePatient as deletePatientApi, listPatients, updatePatient } from "../../utils/patients";
 import type { Patient } from "../../types/patients";
 
+/**
+ * Renders the patient management dashboard with CRUD tools.
+ *
+ * @returns {JSX.Element} The patients administration layout.
+ */
 export default function PatientsCRUD() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
-
-    // ESTADO PARA EL MODAL: Guardamos el objeto paciente completo
     const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
-
     const [filter, setFilter] = useState("");
     const [visibleCount, setVisibleCount] = useState(10);
     const [loading, setLoading] = useState(true);
@@ -24,7 +31,12 @@ export default function PatientsCRUD() {
     const [sortBy, setSortBy] = useState("name");
     const [isAsc, setIsAsc] = useState(true);
 
-    const loadPatients = async () => {
+    /**
+     * Loads the patient list from the API.
+     *
+     * @returns {Promise<void>} A promise that resolves when data is loaded.
+     */
+    const loadPatients = async (): Promise<void> => {
         setLoading(true);
         setError(null);
         try {
@@ -37,7 +49,12 @@ export default function PatientsCRUD() {
         }
     };
 
-    const loadRole = async () => {
+    /**
+     * Loads the current user role for permission checks.
+     *
+     * @returns {Promise<void>} A promise that resolves when the role is loaded.
+     */
+    const loadRole = async (): Promise<void> => {
         try {
             const data = await authFetcher<{ role: string }>("/api/users/me");
             setRole(data.role);
@@ -55,7 +72,13 @@ export default function PatientsCRUD() {
         setVisibleCount(10);
     }, [filter]);
 
-    const savePatient = async (patientData: Patient) => {
+    /**
+     * Creates or updates a patient based on the current edit state.
+     *
+     * @param {Patient} patientData - The patient payload to persist.
+     * @returns {Promise<void>} A promise that resolves when saving finishes.
+     */
+    const savePatient = async (patientData: Patient): Promise<void> => {
         setSaving(true);
         setError(null);
         try {
@@ -77,13 +100,22 @@ export default function PatientsCRUD() {
         }
     };
 
-    // 1. Esta función solo abre el modal
+    /**
+     * Opens the delete confirmation modal for a patient.
+     *
+     * @param {Patient} patient - The patient selected for deletion.
+     * @returns {void}
+     */
     const openDeleteConfirm = (patient: Patient) => {
         setPatientToDelete(patient);
     };
 
-    // 2. Esta función es la que realmente borra tras confirmar
-    const handleConfirmDelete = async () => {
+    /**
+     * Deletes the selected patient after confirmation.
+     *
+     * @returns {Promise<void>} A promise that resolves when deletion completes.
+     */
+    const handleConfirmDelete = async (): Promise<void> => {
         if (!patientToDelete) return;
 
         const { username, name } = patientToDelete;
@@ -98,31 +130,31 @@ export default function PatientsCRUD() {
         } catch (err: any) {
             setError(err.message || "No s'ha pogut eliminar el pacient.");
         } finally {
-            setPatientToDelete(null); // Cerramos el modal siempre
+            setPatientToDelete(null);
         }
     };
 
+    /**
+     * Filters and sorts the patient list based on UI state.
+     *
+     * @returns {Patient[]} The processed patient list.
+     */
     const processedPatients = useMemo(() => {
-        // 1. Filtrado (se mantiene igual)
         const query = filter.trim().toLowerCase();
         let result = query
             ? patients.filter(p => [p.name, p.username, p.dni].some(v => v.toLowerCase().includes(query)))
             : [...patients];
 
-        // 2. Ordenación avanzada
         return result.sort((a, b) => {
             let valA: string;
             let valB: string;
 
             if (sortBy === "surname") {
-                // Extraemos el apellido: tomamos la última palabra del nombre
-                // "Alba García" -> "García"
                 const partsA = a.name.trim().split(" ");
                 const partsB = b.name.trim().split(" ");
                 valA = partsA[1].toLowerCase();
                 valB = partsB[1].toLowerCase();
             } else {
-                // Ordenación estándar para el resto de campos
                 valA = (a[sortBy as keyof Patient] || "").toString().toLowerCase();
                 valB = (b[sortBy as keyof Patient] || "").toString().toLowerCase();
             }
@@ -130,14 +162,12 @@ export default function PatientsCRUD() {
             if (valA < valB) return isAsc ? -1 : 1;
             if (valA > valB) return isAsc ? 1 : -1;
 
-            // Si los apellidos son iguales, desempatamos por el nombre completo
             return a.name.localeCompare(b.name) * (isAsc ? 1 : -1);
         });
     }, [patients, filter, sortBy, isAsc]);
 
     return (
         <div className="container-lg mt-5 mb-5 px-4">
-            {/* HEADER DE LA SECCIÓN */}
             <div className="row align-items-center mb-5 g-4">
                 <div className="col-12 col-md-8">
                     <div className="d-flex align-items-center gap-3 mb-2">
@@ -190,7 +220,6 @@ export default function PatientsCRUD() {
 
             <hr className="my-5 opacity-10" />
 
-            {/* SECCIÓN LISTADO */}
             <div className="d-flex align-items-center justify-content-between mb-2">
                 <h4 className="fw-bold m-0" style={{ color: 'var(--text-main)' }}>Directori de pacients</h4>
                 <span className="badge rounded-pill text-white" style={{ backgroundColor: 'var(--primary)', color: 'var(--text-main)' }}>
@@ -207,13 +236,12 @@ export default function PatientsCRUD() {
                     <PatientList
                         patients={processedPatients.slice(0, visibleCount)}
                         onEdit={setEditingPatient}
-                        onDelete={openDeleteConfirm} // Ahora le pasamos el paciente
+                        onDelete={openDeleteConfirm}
                         canDelete={role === "admin"}
                     />
                 </div>
             )}
 
-            {/* IMPLEMENTACIÓN DEL MODAL EXTERNO */}
             <ConfirmModal
                 isOpen={!!patientToDelete}
                 title="Confirmar eliminació"

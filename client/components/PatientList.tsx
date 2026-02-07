@@ -1,12 +1,30 @@
+/**
+ * @file PatientList.tsx
+ * @description Patient list component with edit and delete actions.
+ */
+
 import type { Patient } from "../types/patients";
 
+/**
+ * Props for the patient list component.
+ */
 interface Props {
   patients: Patient[];
   onEdit: (p: Patient) => void;
-  onDelete: (patient: Patient) => void; // Cambiado de string a Patient
+  onDelete: (patient: Patient) => void;
   canDelete: boolean;
 }
 
+/**
+ * Renders a responsive list of patient cards.
+ *
+ * @param {Props} props - Component props.
+ * @param {Patient[]} props.patients - Patients to display.
+ * @param {(p: Patient) => void} props.onEdit - Callback for editing a patient.
+ * @param {(patient: Patient) => void} props.onDelete - Callback for deleting a patient.
+ * @param {boolean} props.canDelete - Whether the delete action is enabled.
+ * @returns {JSX.Element} The patient list layout.
+ */
 export default function PatientList({ patients, onEdit, onDelete, canDelete }: Props) {
   if (patients.length === 0) {
     return (
@@ -47,7 +65,7 @@ export default function PatientList({ patients, onEdit, onDelete, canDelete }: P
                 </button>
                 <button
                   className={`btn btn-sm px-3 ${canDelete ? 'btn-outline-danger' : 'btn-light text-muted opacity-50'}`}
-                  onClick={() => canDelete && onDelete(p)} // Pasamos el paciente completo 'p'
+                  onClick={() => canDelete && onDelete(p)}
                   disabled={!canDelete}
                 >
                   <i className={`bi ${canDelete ? 'bi-trash' : 'bi-lock'}`}></i>

@@ -1,19 +1,30 @@
 /**
- * File: Login.tsx
- * Description: Improved login page with show/hide password and clinical aesthetic.
+ * @file Login.tsx
+ * @description Login page with authentication flow and password visibility toggle.
  */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { setToken } from "../utils/auth";
 
+/**
+ * Renders the login screen and handles authentication submission.
+ *
+ * @returns {JSX.Element} The login page layout.
+ */
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false); // Usabilidad: Ver contraseña
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  /**
+   * Submits the login form and stores the access token on success.
+   *
+   * @param {React.FormEvent} e - The form submission event.
+   * @returns {Promise<void>} A promise that resolves when the request completes.
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -46,8 +57,7 @@ export default function Login() {
   return (
     <div className="container d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
       <div className="card shadow-lg border-0 overflow-hidden" style={{ maxWidth: '420px', width: '100%', borderRadius: '15px' }}>
-        
-        {/* Decoración superior con el gradiente global */}
+
         <div style={{ height: '6px', background: 'var(--nav-gradient)' }}></div>
 
         <div className="card-body p-5">
@@ -60,12 +70,11 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="needs-validation">
-            {/* Input Usuario */}
             <div className="mb-3">
               <label className="form-label small fw-semibold text-secondary">Usuari</label>
               <div className="input-group">
                 <span className="input-group-text bg-light border-end-0">
-                  <i className="bi bi-person text-primary"></i>
+                  <i className="bi bi-person text-secondary"></i>
                 </span>
                 <input
                   type="text"
@@ -79,12 +88,11 @@ export default function Login() {
               </div>
             </div>
 
-            {/* Input Password con Toggle de visibilidad */}
             <div className="mb-4">
               <label className="form-label small fw-semibold text-secondary">Contrasenya</label>
               <div className="input-group">
                 <span className="input-group-text bg-light border-end-0">
-                  <i className="bi bi-key text-primary"></i>
+                  <i className="bi bi-key text-secondary"></i>
                 </span>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -95,8 +103,8 @@ export default function Login() {
                   required
                   style={{ fontSize: '0.95rem' }}
                 />
-                <button 
-                  className="btn btn-light border border-start-0 text-secondary" 
+                <button
+                  className="btn btn-light border border-start-0 text-secondary"
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                 >

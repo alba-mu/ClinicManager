@@ -1,23 +1,29 @@
 /**
- * File: pages/protected/UserInfo.tsx
- * Description: Protected user profile page. Fetches the current user
- * information using the authenticated fetcher and displays profile details.
+ * @file UserInfo.tsx
+ * @description Protected profile page that loads the current user and displays
+ * account details.
  */
 import { useState, useEffect } from "react";
 import { getToken, authFetcher, removeToken } from "../../utils/auth";
 import { useNavigate } from "react-router-dom";
+import type { User as UserToken } from "../../types/user";
 
-interface UserToken {
-  username: string;
-  role: string;
-}
-
+/**
+ * Renders the authenticated user profile page.
+ *
+ * @returns {JSX.Element} The profile page layout.
+ */
 export default function UserInfo() {
   const [token] = useState<string | null>(getToken());
   const [user, setUser] = useState<UserToken | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
+  /**
+   * Loads the current user when a token is available.
+   *
+   * @returns {void}
+   */
   useEffect(() => {
     if (token) {
       authFetcher<UserToken>("/api/users/me")
@@ -26,6 +32,11 @@ export default function UserInfo() {
     }
   }, [token]);
 
+  /**
+   * Clears the token and redirects to the login route.
+   *
+   * @returns {void}
+   */
   const handleLogout = () => {
     removeToken();
     window.dispatchEvent(new Event("storage"));
@@ -66,7 +77,6 @@ export default function UserInfo() {
         <div className="col-md-8 col-lg-6">
           <div className="card shadow-md border-0 overflow-hidden mb-5" style={{ borderRadius: '15px' }}>
 
-            {/* Header with official gradient */}
             <div className="card-header border-0 py-5 text-center"
               style={{ background: 'var(--nav-gradient)', color: 'var(--white)' }}>
               <div
@@ -107,7 +117,6 @@ export default function UserInfo() {
                 </div>
               </div>
 
-              {/* Technical information */}
               <div className="mt-4 pt-3 border-top" style={{ borderColor: 'var(--bg-light)' }}>
                 <details>
                   <summary className="small fw-bold mb-2" style={{ color: 'var(--text-secondary)', cursor: 'pointer' }}>
@@ -122,7 +131,6 @@ export default function UserInfo() {
               </div>
             </div>
 
-            {/* Footer with action button styled using the theme */}
             <div className="card-footer border-0 text-center pb-4" style={{ backgroundColor: 'var(--white)' }}>
               <button
                 className="btn w-100 py-2 fw-bold"
